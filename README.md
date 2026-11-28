@@ -44,18 +44,20 @@ Press **Space** to begin. A short intro from *When Pets Attack Studio Production
 
 | Area | Where | Pets |
 | --- | --- | --- |
-| Pawsville | your town | ducks, frogs and turtles in the pond reeds; goldfish by fishing |
-| Sunny Farm | east of town | puppies, kittens, ponies, bunnies and mice in the wheat; piglets in the mud; ducklings by the pond |
-| Splash Lake | west of town | turtles, frogs and ducks in the reeds; goldfish by fishing |
-| Meadow Path | north of town | bunnies, mice, hedgehogs (and water pets by the stream) |
-| Sunny Dunes | east of Meadow Path | gerbils, hamsters, lizards and desert hedgehogs in the dry brush |
-| Pebble Canyon | north of Meadow Path | lizards, hedgehogs, ferrets, mice, gerbils |
-| Whisker Woods | north of Pebble Canyon | ferrets, hedgehogs, mice, bunnies and frogs |
-| Misty Marsh | north of Whisker Woods | frogs, ducks and turtles in the reeds; goldfish by fishing; piglets in the mud |
-| Frosty Peak | north of Misty Marsh | snow bunnies, mice, ferrets, dogs and cats, plus the Champion at the summit |
-| Parrot Jungle | east of Whisker Woods | parrots, lizards and frogs |
+| Pawsville | your town | ducks, frogs and turtles in the pond reeds |
+| Sunny Farm | east of town | puppies and ponies in the wheat; piglets in the mud |
+| Splash Lake | west of town | ducks, frogs and turtles in the reeds |
+| Meadow Path | north of town | puppies, kittens and lizards (and a few field mice) |
+| Sunny Dunes | east of Meadow Path | hedgehogs, gerbils, hamsters and snakes |
+| Pebble Canyon | north of Meadow Path | hedgehogs, gerbils and hamsters |
+| Whisker Woods | north of Pebble Canyon | dogs, cats and lizards |
+| Misty Marsh | north of Whisker Woods | frogs, lizards and cats |
+| Frosty Peak | north of Misty Marsh | foxes, ferrets and bunnies, plus the Champion at the summit |
+| Parrot Jungle | east of Whisker Woods | parrots, lizards and cats |
 
-**38 pets**: the Super Hamster and the Tiger, plus 16 babies that each grow up at Lv 10: Scout (a dark brown terrier pup), Mittens (cat), Alvin (hamster), Cookie (gerbil), Ziggy (lizard), Kiwi (parrot), Clover (rabbit), Nibbles (mouse), Noodle (ferret), Prickle (hedgehog), Shelly (turtle), Bubbles (goldfish), Ribbit (frog), Daisy (pony), Puddles (duckling) and Truffle (piglet). The blue-eyed Snake lives in Sunny Dunes, grows into an Anaconda at Lv 15, and has its own Snake type (strong against mice and frogs, weak against hedgehogs). The Fox lives on Frosty Peak, grows into a Snow Fox at Lv 15, and has its own Fox type (strong against rabbits and ducks, weak against dogs). Water pets hide in the reeds by the pond and the stream.
+Grown-up forms appear alongside the babies in the higher-level areas. Goldfish are caught by fishing in any water.
+
+**43 pets**: the Super Hamster and the Tiger, plus 16 babies that each grow up at Lv 10: Scout (a dark brown terrier pup), Mittens (cat), Alvin (hamster), Cookie (gerbil), Ziggy (lizard), Kiwi (parrot), Clover (rabbit), Nibbles (mouse), Noodle (ferret), Prickle (hedgehog), Shelly (turtle), Bubbles (goldfish), Ribbit (frog), Daisy (pony), Puddles (duckling) and Truffle (piglet). The blue-eyed Snake lives in Sunny Dunes, grows into an Anaconda at Lv 15, and has its own Snake type (strong against mice and frogs, weak against hedgehogs). The Fox lives on Frosty Peak, grows into a Snow Fox at Lv 15, and has its own Fox type (strong against rabbits and ducks, weak against dogs). Water pets hide in the reeds by the pond and the stream.
 
 **Names and dress-up:** when you start a new game you choose to be a boy or a girl, type your name and make your hero your own: hair, skin, hoodie colour and an extra (a cap, beanie, sun hat, glasses, scarf, crown or cape, in six colours). Change any of it, your name included, at any time in Menu, Customize. Give pets nicknames, and dress them up with a bow, top hat, crown, flower or party hat in 6 colors (Menu, Pets, pick a pet).
 
@@ -71,6 +73,18 @@ Press **Space** to begin. A short intro from *When Pets Attack Studio Production
 | Apple | parrots, ponies, pigs |
 | Lettuce | rabbits, turtles, ducks |
 Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag marks the wild pet's favorites with a red ♥.
+
+**After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
+
+| Titan | Where | Level |
+| --- | --- | --- |
+| Big Cluck, a giant chicken | Sunny Farm | 35 |
+| Gallop, a giant horse | Pebble Canyon | 40 |
+| Spiky, a giant spike-ball hedgehog | Sunny Dunes | 45 |
+| Swingo, a massive monkey (swings to a new tree after each win: beat it 4 times) | Parrot Jungle | 50 |
+| Big Blue, a blue whale (found by fishing) | Splash Lake | 60 |
+
+Pets stop growing at Lv 30 until Dr. Gizmo is beaten; after that they can reach Lv 100, and wild pets everywhere are much stronger so there is something to train against.
 
 **Bosses:** on the main road, a giant pet waits beyond the gatekeeper of Pebble Canyon (Bramble, Lv 12), Misty Marsh (Gloop, Lv 15) and Frosty Peak (Blizzard, Lv 20). Each is one tough pet with lots of HP. It can't be befriended, and it steps aside once you beat it. In Parrot Jungle a Tiger called Rumble (Lv 15) guards the bridge to Keeper Kai. In Sunny Dunes an Anaconda called Coil (Lv 15) blocks the rocks in front of Ranger Sandy. Dr. Gizmo's team is Lv 28, and your own pets can train up to Lv 30, so expect to train a full team of six to about Lv 24 before the last fight.
 

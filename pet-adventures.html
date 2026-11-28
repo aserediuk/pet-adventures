@@ -91,7 +91,7 @@ const COL = {
 };
 const TYPE_COL = { Dog: '#bf703a', Cat: '#8f5cd6', Hamster: '#f08232', Gerbil: '#389055', Lizard: '#3aa896', Parrot: '#4274cc',
   Rabbit: '#f0689a', Mouse: '#a88faa', Ferret: '#8f5e44', Hedgehog: '#633a38', Turtle: '#5cad4d', Fish: '#e8493f',
-  Frog: '#1b5a60', Pony: '#8f4c32', Duck: '#6aa6ee', Pig: '#b83a7c', Snake: '#bb8c58', Fox: '#ffae48', Normal: '#6f5a80' };
+  Frog: '#1b5a60', Pony: '#8f4c32', Duck: '#6aa6ee', Pig: '#b83a7c', Snake: '#bb8c58', Fox: '#ffae48', Titan: '#ac2c3c', Normal: '#6f5a80' };
 
 let scale = 1;
 // Touch mode turns on automatically on iPad/iPhone (or the first time a finger touches the screen).
@@ -996,6 +996,60 @@ const ANIMALS = {
       ...(adult ? M(['P', X(-6.5), Y(8), '2'], ['P', X(-5.5), Y(5.5), '2']) : []),
     ]];
   },
+  // ---- The Titans: five huge pets that appear once Dr. Gizmo is beaten (the horse is the pony drawing, bigger) ----
+  chicken(s) {
+    const X = d => 16 + d * s, Y = d => 31 - d * s, r = v => v * s;
+    return [[
+      ...M(['R', X(-4), Y(3.5), r(1.6), r(3.5), 'b'], ['R', X(-5.5), Y(1.2), r(4), r(1.4), 'b']),
+      ['T', X(6), Y(8), X(13.5), Y(17), X(9), Y(5), '2'],
+      ['E', X(0), Y(10), r(9.5), r(8), '1'],
+      ['E', X(-1.5), Y(27), r(1.8), r(2), 'c'], ['E', X(1.5), Y(27.6), r(1.9), r(2.2), 'c'], ['E', X(4), Y(26.4), r(1.6), r(1.8), 'c'],
+      ['E', X(0), Y(21), r(6), r(5.2), '1'],
+    ], [
+      ...M(['E', X(-7), Y(9.5), r(2.6), r(4.2), '2']),
+      ['T', X(-2.2), Y(20), X(2.2), Y(20), X(0), Y(16.8), 'b'], ['E', X(0), Y(15.6), r(1.5), r(1.9), 'c'],
+      ...M(...EYE(X(-3) - 1, Y(22.6))),
+      ...M(['P', X(-2.5), Y(7), '2'], ['P', X(-0.5), Y(5.5), '2'], ['P', X(-3.5), Y(11), '2']),
+    ]];
+  },
+  spikeball(s) {
+    const X = d => 16 + d * s, Y = d => 31 - d * s, r = v => v * s, spikes = [], cy = 13;
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = 0.24; spikes.push(['T', X(Math.cos(a - b) * 9), Y(cy + Math.sin(a - b) * 9), X(Math.cos(a + b) * 9), Y(cy + Math.sin(a + b) * 9), X(Math.cos(a) * 13.4), Y(cy + Math.sin(a) * 13.4), '2']); }
+    const quills = [];
+    for (let k = 0; k < 9; k++) { const a = Math.PI * (0.1 + k / 10), q = 5.5 + (k % 2) * 2; quills.push(['P', X(Math.cos(a) * q), Y(cy + 1 + Math.sin(a) * q), '2'], ['P', X(Math.cos(a) * q), Y(cy + 2 + Math.sin(a) * q), '2']); }
+    return [[...spikes, ['E', X(0), Y(cy), r(10), r(10), '1'], ['E', X(0), Y(cy - 3.5), r(6), r(4.6), '3']],
+      [...quills, ...M(...EYE(X(-3) - 1, Y(cy - 1.6))), ['R', X(0) - 1, Y(cy - 3.6), 2, 2, 'n'], ...M(['P', X(-1.5), Y(cy - 5.6), '2'])]];
+  },
+  monkey(s) {
+    const X = d => 16 + d * s, Y = d => 31 - d * s, r = v => v * s;
+    return [[
+      ['R', X(6), Y(4.5), r(7), r(2), '1'], ['R', X(11.5), Y(13), r(2), r(9), '1'], ['R', X(8.5), Y(14.5), r(4), r(2), '1'],
+      ...M(['E', X(-8.5), Y(9), r(2.6), r(5.6), '1'], ['E', X(-9), Y(4.2), r(2.6), r(2), '3']),
+      ['E', X(0), Y(7.5), r(7.5), r(7), '1'], ['E', X(0), Y(6.8), r(4.6), r(5), '3'],
+      ...M(['E', X(-4), Y(1.6), r(3.2), r(1.6), '3']),
+      ...M(['E', X(-8.2), Y(20), r(2.6), r(3), '1']),
+      ['E', X(0), Y(20.5), r(7.6), r(6.6), '1'],
+      ...M(['E', X(-2.8), Y(21.6), r(3.2), r(3.2), '3']), ['E', X(0), Y(18.4), r(5), r(3.6), '3'],
+    ], [
+      ...M(['E', X(-8.4), Y(20), r(1.2), r(1.6), '3']),
+      ...M(...EYE(X(-2.8) - 1, Y(22.6))),
+      ...M(['P', X(-1), Y(19.4), '2']), ['R', X(-2.5), Y(17.2), r(5), 1, '2'], ...M(['P', X(-3.5), Y(18.2), '2']),
+      ['P', X(0) - 1, Y(7), '2'],
+    ]];
+  },
+  whale(s) {
+    const X = d => 16 + d * s, Y = d => 31 - d * s, r = v => v * s;
+    return [[
+      ['T', X(8), Y(9), X(15.4), Y(17.5), X(13.5), Y(9), '1'], ['T', X(8), Y(9), X(15.4), Y(3), X(13.5), Y(9.5), '1'],
+      ['E', X(-2), Y(9.5), r(12.5), r(8), '1'], ['E', X(-3.5), Y(6), r(10), r(4.2), '3'],
+      ['T', X(-3), Y(5), X(2.5), Y(5), X(1.5), Y(0.6), '2'],
+    ], [
+      ['R', X(-14), Y(8), r(7), 1, '2'], ['P', X(-7.5), Y(9), '2'],
+      ['R', X(-9), Y(12.6), 2, 2, 'e'], ['P', X(-9), Y(12.6), 'w'],
+      ...[-9, -6.5, -4, -1.5, 1].map(d => ['R', X(d), Y(5.6), 1, r(2.4), '2']),
+      ['R', X(-4), Y(21), 1, r(3), 'w'], ['P', X(-5.5), Y(22.5), 'w'], ['P', X(-2.5), Y(22.5), 'w'], ['P', X(-7), Y(21), 'w'], ['P', X(-1), Y(21), 'w'],
+    ]];
+  },
   // A coiled snake facing you, with blue eyes and a forked tongue. The grown-up (an anaconda) has a third coil and dark blotches.
   snake(s, adult) {
     const X = d => 16 + d * s, Y = d => 31 - d * s, r = v => v * s;
@@ -1044,6 +1098,11 @@ const NEW_PETS = [
   ['anaconda',  'snake',    1.0,  true,  { o: '#14301a', 1: '#5cad4d', 2: '#25725b', 3: '#e4ef7c', b: '#4274cc', t: '#e8493f' }],
   ['fox',       'fox',      0.85, false, { o: '#5e3132', 1: '#f08232', 2: '#633a38', 3: '#fffbe9', n: '#232a4a' }],
   ['snowfox',   'fox',      1.0,  true,  { o: '#4274cc', 1: '#e3eefc', 2: '#bcd2ef', 3: '#ffffff', n: '#232a4a' }],
+  ['chicken',   'chicken',  1.0,  true,  { o: '#5e3132', 1: '#fffbe9', 2: '#dcc392', c: '#e8493f', b: '#ffae48' }],
+  ['horse',     'pony',     1.12, true,  { o: '#232a4a', 1: '#8f5e44', 2: '#3a2630', 3: '#f4dfa6' }],
+  ['spikeball', 'spikeball', 1.0, true,  { o: '#3a2630', 1: '#8f5e44', 2: '#5e3132', 3: '#f4dfa6', n: '#232a4a' }],
+  ['monkey',    'monkey',   1.0,  true,  { o: '#3a2630', 1: '#8f4c32', 2: '#5e3132', 3: '#f2bb92' }],
+  ['whale',     'whale',    1.0,  true,  { o: '#2c4a94', 1: '#4274cc', 2: '#2c4a94', 3: '#a9d4fb' }],
   ['hamlet',    'pig',      1.0,  true,  { o: '#6a2a3a', 1: '#f4a0b4', 2: '#e07090', n: '#8a284a', 5: '#c86a50' }],
 ];
 for (const [id, animal, s, adult, pal] of NEW_PETS) {
@@ -4184,8 +4243,8 @@ const BEATS = { Dog: ['Cat', 'Fox'], Cat: ['Hamster', 'Parrot', 'Mouse'], Hamste
   Duck: ['Frog'], Frog: ['Fish'], Fish: ['Turtle'], Turtle: ['Rabbit'], Rabbit: ['Duck'],
   Snake: ['Mouse', 'Frog'], Fox: ['Rabbit', 'Duck'] };   // snakes hunt mice and frogs; a hedgehog's spines keep them away
 function weakTo(type) { return TYPES.filter(t => BEATS[t].includes(type)); }
-function strongText(type) { return 'Strong vs: ' + BEATS[type].join(', '); }
-function weakText(type) { return 'Weak vs: ' + weakTo(type).join(', '); }
+function strongText(type) { return 'Strong vs: ' + (BEATS[type] ? BEATS[type].join(', ') : 'none'); }   // Titans have no type match-ups
+function weakText(type) { return 'Weak vs: ' + (weakTo(type).join(', ') || 'none'); }
 function typeMult(moveType, defType) {
   if (moveType === 'Normal' || !BEATS[defType]) return 1;
   if (BEATS[moveType].includes(defType)) return 1.5;
@@ -4296,6 +4355,15 @@ const SPECIES = {
 SPECIES.snake = { name: 'Snake', type: 'Snake', fam: 'snake', base: { hp: 48, atk: 56, def: 46, spd: 54 }, evo: 'anaconda', evoLv: 15, desc: 'A bright-eyed snake that loves warm sand.' };
 SPECIES.fox.evoLv = 15;   // the fox also grows up at Lv 15 (user's number)
 SPECIES.anaconda = { name: 'Anaconda', type: 'Snake', fam: 'snake', base: { hp: 66, atk: 73, def: 62, spd: 66 } };
+// The Titans (user's design): five huge pets that only appear after Dr. Gizmo is beaten. Beat one and it joins you; there is no other way to get it.
+// They have no type match-ups (type 'Titan' is not in TYPES) and their moves are all Normal.
+Object.assign(MOVES, { titanstomp: { name: 'Titan Stomp', type: 'Normal', power: 70 }, megapeck: { name: 'Mega Peck', type: 'Normal', power: 90 }, thunderkick: { name: 'Thunder Kick', type: 'Normal', power: 90 },
+  spikestorm: { name: 'Spike Storm', type: 'Normal', power: 90 }, vineswing: { name: 'Vine Swing', type: 'Normal', power: 90 }, tidalsplash: { name: 'Tidal Splash', type: 'Normal', power: 95 } });
+[['chicken', 'Mega Chicken', [95, 88, 80, 85], 'megapeck'], ['horse', 'Mega Horse', [105, 92, 85, 95], 'thunderkick'], ['spikeball', 'Spike Ball', [110, 85, 120, 50], 'spikestorm'],
+  ['monkey', 'Mega Monkey', [95, 100, 80, 105], 'vineswing'], ['whale', 'Blue Whale', [150, 95, 95, 45], 'tidalsplash']].forEach(([id, name, st, move]) => {
+  SPECIES[id] = { name, type: 'Titan', fam: 'titan_' + id, base: { hp: st[0], atk: st[1], def: st[2], spd: st[3] }, titan: true };
+  LEARNSETS['titan_' + id] = [[1, 'nudge'], [1, 'pounce'], [1, 'titanstomp'], [1, move]];
+});
 const STARTERS = ['buddy', 'mittens'];   // your first pet is a puppy or a kitten
 const TITLE_PETS = ['buddy', 'mittens', 'kiwi', 'clover'];
 const ITEMS = {
@@ -4327,7 +4395,9 @@ for (const k of TREAT_KEYS) {
   const list = fans.length > 1 ? fans.slice(0, -1).join(', ') + ' and ' + fans[fans.length - 1] : fans[0];
   ITEMS[k].desc = ITEMS[k].flavor + ' Loved by ' + list + '.';
 }
-const MAX_LV = 30, PARTY_MAX = 6;   // raised from 20 when Dr. Gizmo's team went up to Lv 28
+const MAX_LV = 100, EARLY_CAP = 30, PARTY_MAX = 6;
+// Pets stop at Lv 30 until Dr. Gizmo is beaten; after that they can grow all the way to Lv 100 (user's numbers).
+function levelCap() { return typeof G !== 'undefined' && G && G.flags && G.flags.gizmo ? MAX_LV : EARLY_CAP; }
 
 // ---------------------------------------------------------------------
 // 6. PET RULES (pure functions, shared by the game and the self-test)
@@ -4351,7 +4421,7 @@ function toNext(lv) { return 12 * lv * lv; }   // 20% more than the first versio
 // Kid-friendly difficulty: enemies hit softer, pets learn faster.
 const ENEMY_DAMAGE = 0.85, XP_BONUS = 1.25;
 function xpReward(enemyLv, trainer) { return Math.floor((5 * enemyLv * enemyLv + 10) * (trainer ? 1.5 : 1) * XP_BONUS); }
-const FOE_MAX_LV = 30;   // the highest level a trainer's or boss's pet may have
+const FOE_MAX_LV = MAX_LV;   // the highest level a trainer's or boss's pet may have
 function createPet(sp, lv, cap = MAX_LV) {
   lv = clamp(lv, 1, cap);
   const known = learnsetOf(sp).filter(e => e[0] <= lv).map(e => e[1]);
@@ -4362,9 +4432,10 @@ function createPet(sp, lv, cap = MAX_LV) {
 // Adds XP; returns events: {t:'level', lv} | {t:'learn', move} | {t:'pending', move}
 function gainXP(p, amount) {
   const ev = [];
-  if (p.lv >= MAX_LV || p.hp <= 0) return ev;
+  const cap = levelCap();
+  if (p.lv >= cap || p.hp <= 0) return ev;
   p.xp += amount;
-  while (p.lv < MAX_LV && p.xp >= toNext(p.lv)) {
+  while (p.lv < cap && p.xp >= toNext(p.lv)) {
     p.xp -= toNext(p.lv);
     const oldMax = maxHp(p);
     p.lv++;
@@ -4377,7 +4448,7 @@ function gainXP(p, amount) {
       else if (!p.pending.includes(m)) { p.pending.push(m); ev.push({ t: 'pending', move: m }); }
     }
   }
-  if (p.lv >= MAX_LV) p.xp = 0;
+  if (p.lv >= cap) p.xp = 0;
   return ev;
 }
 function canEvolve(p) { const s = SPECIES[p.sp]; return !!(s.evo && p.lv >= s.evoLv); }
@@ -4481,10 +4552,9 @@ const MAPS = {
       { id: 'paw2', x: 29, y: 20, coins: 50 },
     ],
     wild: null,
-    pond: [
-      { sp: 'puddles', min: 2, max: 4, w: 1 }, { sp: 'ribbit', min: 2, max: 4, w: 1 },
-      { sp: 'shelly', min: 2, max: 4, w: 1 }, { sp: 'bubbles', min: 2, max: 4, w: 1 },
-    ],
+    // reeds by the town pond: ducklings, frogs and turtles. Fish come only to a Fishing Rod (the `fish` table).
+    pond: [{ sp: 'puddles', min: 2, max: 4, w: 1 }, { sp: 'ribbit', min: 2, max: 4, w: 1 }, { sp: 'shelly', min: 2, max: 4, w: 1 }],
+    fish: [{ sp: 'bubbles', min: 2, max: 4, w: 1 }],
   },
   meadow: {
     name: 'Meadow Path', music: 'meadow',
@@ -4529,7 +4599,7 @@ const MAPS = {
     npcs: [
     { id: 'tess', look: 'lily', name: 'Kite Flyer Tess', x: 11, y: 5, dir: 'left', sight: 5,
       lines: ['Hey! My kite got away, so let us have a battle instead!'], after: ['You are good! I will go and look for my kite now.'], trainer: { team: [['nibbles', 5], ['puddles', 6]] } },
-      { id: 'pat', look: 'waddle', name: 'Picnic Pat', x: 30, y: 9, dir: 'down', lines: ['Lovely day for a picnic! Bunnies, mice and hedgehogs keep trying to steal my sandwiches.'] },
+      { id: 'pat', look: 'waddle', name: 'Picnic Pat', x: 30, y: 9, dir: 'down', lines: ['Lovely day for a picnic! Puppies, kittens and little lizards keep trying to steal my sandwiches.'] },
       { id: 'pip', look: 'pip', name: 'Scout Pip', x: 15, y: 18, dir: 'down',
         trainer: { team: [['clover', 3], ['kiwi', 4], ['mittens', 5]] },
         lines: ['Hey! You have a pet too? Let\'s have a friendly battle!'],
@@ -4540,14 +4610,9 @@ const MAPS = {
       { id: 'mea2', x: 39, y: 2, item: 'big', qty: 1 },
       { id: 'mea3', x: 2, y: 23, coins: 100 },
     ],
-    wild: [
-      // grassland: bunnies, field mice and hedgehogs
-      { sp: 'clover', min: 2, max: 5, w: 1 }, { sp: 'nibbles', min: 2, max: 5, w: 1 }, { sp: 'prickle', min: 2, max: 5, w: 1 },
-    ],
-    pond: [
-      { sp: 'puddles', min: 3, max: 6, w: 1 }, { sp: 'ribbit', min: 3, max: 6, w: 1 },
-      { sp: 'shelly', min: 3, max: 6, w: 1 }, { sp: 'bubbles', min: 3, max: 6, w: 1 },
-    ],
+    // Each biome has its own few kinds of pet (user's list). Meadow Path: dogs, cats and lizards, plus a few field mice for Milo's task.
+    wild: [{ sp: 'buddy', min: 2, max: 5, w: 3 }, { sp: 'mittens', min: 2, max: 5, w: 3 }, { sp: 'ziggy', min: 2, max: 5, w: 3 }, { sp: 'nibbles', min: 2, max: 5, w: 1 }],
+    fish: [{ sp: 'bubbles', min: 3, max: 6, w: 1 }],
   },
   woods: {
     name: 'Whisker Woods', music: 'woods', dark: true,
@@ -4598,7 +4663,7 @@ const MAPS = {
       lines: ['Shh! I was watching a beetle... but a battle sounds fun too!'], after: ['Wow. Even the beetles are impressed.'], trainer: { team: [['prickle', 11], ['ribbit', 11], ['clover', 12]] } },
     { id: 'marlo', look: 'explorer', name: 'Trail Guide Marlo', x: 20, y: 3, dir: 'right', sight: 5,
       lines: ['The marsh is up ahead. Show me you are ready for it!'], after: ['You are ready. Watch out for the big frog!'], trainer: { team: [['bandit', 12], ['squeakers', 12]] } },
-      { id: 'wren', look: 'granny', name: 'Birdwatcher Wren', x: 13, y: 7, dir: 'down', lines: ['Shh! I\'m listening for owls. These woods are full of ferrets and hedgehogs too.'] },
+      { id: 'wren', look: 'granny', name: 'Birdwatcher Wren', x: 13, y: 7, dir: 'down', lines: ['Shh! I\'m listening for owls. These woods are full of puppies, kittens and lizards too.'] },
       { id: 'moss', look: 'moss', name: 'Forester Moss', x: 14, y: 23, dir: 'down',
         trainer: { team: [['noodle', 10], ['ziggy', 10], ['buddy', 11]] },
         lines: ['Whisker Woods is full of strong pets. Show me you\'re ready!'],
@@ -4609,13 +4674,8 @@ const MAPS = {
       { id: 'woo2', x: 18, y: 1, item: 'big', qty: 2 },
       { id: 'woo3', x: 29, y: 1, coins: 150 },
     ],
-    wild: [
-      // forest: ferrets, hedgehogs, mice, bunnies and frogs
-      { sp: 'noodle', min: 8, max: 12, w: 15 }, { sp: 'prickle', min: 8, max: 12, w: 15 }, { sp: 'nibbles', min: 8, max: 12, w: 15 },
-      { sp: 'clover', min: 8, max: 12, w: 15 }, { sp: 'ribbit', min: 8, max: 12, w: 15 },
-      { sp: 'bandit', min: 11, max: 13, w: 2 }, { sp: 'thistle', min: 11, max: 13, w: 2 }, { sp: 'squeakers', min: 11, max: 13, w: 2 },
-      { sp: 'hopscotch', min: 11, max: 13, w: 2 }, { sp: 'croaker', min: 11, max: 13, w: 2 },
-    ],
+    // Whisker Woods: dogs, cats and lizards, and their grown-ups
+    wild: [{ sp: 'buddy', min: 8, max: 10, w: 6 }, { sp: 'mittens', min: 8, max: 10, w: 6 }, { sp: 'ziggy', min: 8, max: 10, w: 6 }, { sp: 'rocky', min: 11, max: 13, w: 2 }, { sp: 'shadow', min: 11, max: 13, w: 2 }, { sp: 'spike', min: 11, max: 13, w: 2 }],
   },
 };
 MAPS.lab = {
@@ -4697,21 +4757,21 @@ MAPS.farm = {
       lines: ['Howdy! My piglets have been training all week!'], after: ['Well, I never. Back to training, piglets!'], trainer: { team: [['daisy', 5], ['truffle', 6]] } },
     { id: 'rosa', look: 'farmer', name: 'Farmer Rosa', x: 12, y: 9, dir: 'down', lines: [
       'Howdy, {name}! Welcome to Sunny Farm.',
-      'Puppies, kittens, ponies and bunnies play in the wheat. Piglets roll around in the mud pen, and ducklings paddle in the pond.',
-      'Farm animals love Carrots and Apples. Puppies want a Bone and kittens want Fish!'] },
+      'Puppies and ponies play in the wheat, and piglets roll around in the mud pen.',
+      'Ponies and piglets love Carrots and Apples. Puppies want a Bone!'] },
     { id: 'dale', look: 'farmer', name: 'Rancher Dale', x: 24, y: 9, dir: 'down', ribbon: 'Farm Ribbon', onWin: 'ribbon',
       trainer: { team: [['daisy', 9], ['truffle', 9], ['thunder', 10]] },
       lines: ['I\'m the guardian of Sunny Farm. Win my Farm Ribbon and the Champion will know you\'re serious!'],
       after: ['Take good care of that Farm Ribbon, partner!'] },
   ],
   chests: [{ id: 'farm1', x: 29, y: 19, item: 'apple', qty: 3 }],
-  wild: null,
+  wild: [{ sp: 'buddy', min: 2, max: 5, w: 1 }, { sp: 'daisy', min: 2, max: 5, w: 1 }],   // the grass by the pond
+  // Sunny Farm: puppies and ponies in the wheat, piglets in the mud
   byTile: {
-    w: [{ sp: 'buddy', min: 2, max: 5, w: 1 }, { sp: 'mittens', min: 2, max: 5, w: 1 }, { sp: 'daisy', min: 2, max: 5, w: 1 },
-        { sp: 'clover', min: 2, max: 5, w: 1 }, { sp: 'nibbles', min: 2, max: 5, w: 1 }],
+    w: [{ sp: 'buddy', min: 2, max: 5, w: 1 }, { sp: 'daisy', min: 2, max: 5, w: 1 }],
     m: [{ sp: 'truffle', min: 2, max: 5, w: 1 }],
   },
-  pond: [{ sp: 'puddles', min: 2, max: 5, w: 1 }, { sp: 'ribbit', min: 2, max: 5, w: 1 }],
+  fish: [{ sp: 'bubbles', min: 2, max: 5, w: 1 }],
 };
 MAPS.lake = {
   name: 'Splash Lake', music: 'meadow', bsky: '#bfe8ff', bground: '#f2d89a',
@@ -4758,10 +4818,9 @@ MAPS.lake = {
   ],
   chests: [{ id: 'lake1', x: 14, y: 10, item: 'lettuce', qty: 3 }],
   wild: null,
-  pond: [
-    { sp: 'shelly', min: 3, max: 6, w: 6 }, { sp: 'bubbles', min: 3, max: 6, w: 6 }, { sp: 'ribbit', min: 3, max: 6, w: 6 }, { sp: 'puddles', min: 3, max: 6, w: 6 },
-    { sp: 'tank', min: 9, max: 10, w: 1 }, { sp: 'goldie', min: 9, max: 10, w: 1 }, { sp: 'quackers', min: 9, max: 10, w: 1 },
-  ],
+  // Splash Lake: ducks, frogs and turtles in the reeds, and their grown-ups; goldfish by fishing
+  pond: [{ sp: 'puddles', min: 3, max: 6, w: 6 }, { sp: 'ribbit', min: 3, max: 6, w: 6 }, { sp: 'shelly', min: 3, max: 6, w: 6 }, { sp: 'quackers', min: 9, max: 10, w: 1 }, { sp: 'croaker', min: 9, max: 10, w: 1 }, { sp: 'tank', min: 9, max: 10, w: 1 }],
+  fish: [{ sp: 'bubbles', min: 3, max: 6, w: 6 }, { sp: 'goldie', min: 9, max: 10, w: 1 }],
 };
 MAPS.dunes = {
   name: 'Sunny Dunes', music: 'desert', bsky: '#ffe2a8', bground: '#e8c878', bg: '#e0c07a',
@@ -4800,8 +4859,8 @@ MAPS.dunes = {
       lines: ['The dunes are hot, and so is my team!'], after: ['Cooled right down, I have. Well played!'], trainer: { team: [['alvin', 8], ['ziggy', 9]] } },
     { id: 'juno', look: 'explorer', name: 'Explorer Juno', x: 8, y: 12, dir: 'down', lines: [
       'Phew, it\'s hot! Welcome to Sunny Dunes, {name}.',
-      'Gerbils, hamsters, lizards, snakes and hedgehogs hide in the dry brush. Frogs and ducklings cool off at the oasis.',
-      'Gerbils and hamsters love Seeds. Lizards, snakes and hedgehogs go crazy for Bugs!'] },
+      'Gerbils, hamsters, snakes and hedgehogs hide in the dry brush. Bring a Fishing Rod and you can fish at the oasis.',
+      'Gerbils and hamsters love Seeds. Snakes and hedgehogs go crazy for Bugs!'] },
     { id: 'boss_dunes', hp: 1, boss: 'anaconda', look: 'explorer', name: 'Coil', x: 31, y: 12, dir: 'left', moveTo: { x: 32, y: 11, dir: 'down' }, music: 'boss',
       lines: ['The sand shifts. A huge snake uncoils between the rocks with a long HISS!', 'It is Coil, the boss of Sunny Dunes. It will not budge until you beat it!'],
       after: ['Coil flicks its tongue, slides into the shade of the rocks and lets you by.'], trainer: { team: [['anaconda', 15]] } },
@@ -4811,11 +4870,9 @@ MAPS.dunes = {
       after: ['Keep that Dunes Ribbon out of the sand!'] },
   ],
   chests: [{ id: 'dune1', x: 33, y: 21, coins: 120 }],
-  wild: [
-    { sp: 'cookie', min: 6, max: 10, w: 6 }, { sp: 'alvin', min: 6, max: 10, w: 6 }, { sp: 'ziggy', min: 6, max: 10, w: 6 }, { sp: 'prickle', min: 6, max: 10, w: 4 }, { sp: 'snake', min: 6, max: 10, w: 4 },
-    { sp: 'cream', min: 10, max: 12, w: 1 }, { sp: 'nugget', min: 10, max: 12, w: 1 }, { sp: 'spike', min: 10, max: 12, w: 1 },
-  ],
-  pond: [{ sp: 'ribbit', min: 4, max: 7, w: 1 }, { sp: 'puddles', min: 4, max: 7, w: 1 }],
+  // Sunny Dunes: the same as Pebble Canyon, plus snakes (the Anaconda is the boss)
+  wild: [{ sp: 'prickle', min: 6, max: 10, w: 5 }, { sp: 'cookie', min: 6, max: 10, w: 5 }, { sp: 'alvin', min: 6, max: 10, w: 5 }, { sp: 'snake', min: 6, max: 10, w: 5 }, { sp: 'thistle', min: 10, max: 12, w: 1 }, { sp: 'cream', min: 10, max: 12, w: 1 }, { sp: 'nugget', min: 10, max: 12, w: 1 }],
+  fish: [{ sp: 'bubbles', min: 4, max: 7, w: 1 }],
 };
 MAPS.jungle = {
   name: 'Parrot Jungle', music: 'jungle', dark: true, bg: '#0e3a1a',
@@ -4853,8 +4910,8 @@ MAPS.jungle = {
     { id: 'robin', look: 'lily', name: 'Feather Finder Robin', x: 5, y: 12, dir: 'down', sight: 5,
       lines: ['Squawk! Oh, sorry, I spend a lot of time with parrots. Battle?'], after: ['You win! The parrots will hear about this.'], trainer: { team: [['kiwi', 11], ['ribbit', 12]] } },
     { id: 'ivy', look: 'explorer', name: 'Explorer Ivy', x: 20, y: 14, dir: 'left', lines: [
-      'Welcome to Parrot Jungle, {name}! Colorful parrots fly through the treetops, and lizards and frogs hide in the leaves.',
-      'Parrots love Apples and Seeds. Frogs and lizards want Bugs!',
+      'Welcome to Parrot Jungle, {name}! Colorful parrots fly through the treetops, and lizards and cats hide in the leaves.',
+      'Parrots love Apples and Seeds. Lizards want Bugs, and cats want Fish!',
       'Cross the bridge over the river to explore the north side.'] },
     { id: 'boss_jungle', hp: 1.1, boss: 'tiger', look: 'explorer', name: 'Rumble', x: 8, y: 9, dir: 'down', moveTo: { x: 10, y: 8, dir: 'down' }, music: 'boss',
       lines: ['The leaves rustle. A great striped cat pads onto the bridge with a ROAR!', 'It is Rumble, the boss of Parrot Jungle. It will not budge until you beat it!'],
@@ -4865,11 +4922,9 @@ MAPS.jungle = {
       after: ['The parrots will sing about you. Enjoy that Jungle Ribbon!'] },
   ],
   chests: [{ id: 'jung1', x: 34, y: 21, item: 'big', qty: 1 }],
-  wild: [
-    { sp: 'kiwi', min: 9, max: 13, w: 8 }, { sp: 'ziggy', min: 9, max: 13, w: 5 }, { sp: 'ribbit', min: 9, max: 13, w: 4 },
-    { sp: 'mango', min: 12, max: 14, w: 2 }, { sp: 'spike', min: 12, max: 14, w: 1 }, { sp: 'croaker', min: 12, max: 14, w: 1 },
-  ],
-  pond: [{ sp: 'ribbit', min: 7, max: 10, w: 1 }, { sp: 'bubbles', min: 7, max: 10, w: 1 }],
+  // Parrot Jungle: parrots, lizards and cats, and their grown-ups
+  wild: [{ sp: 'kiwi', min: 9, max: 13, w: 8 }, { sp: 'ziggy', min: 9, max: 13, w: 5 }, { sp: 'mittens', min: 9, max: 13, w: 5 }, { sp: 'mango', min: 12, max: 14, w: 2 }, { sp: 'spike', min: 12, max: 14, w: 1 }, { sp: 'shadow', min: 12, max: 14, w: 1 }],
+  fish: [{ sp: 'bubbles', min: 7, max: 10, w: 1 }],
 };
 MAPS.canyon = {
   name: 'Pebble Canyon', music: 'desert', bsky: '#ffd8a8', bground: '#d8a868', bg: '#a8784a',
@@ -4922,14 +4977,11 @@ MAPS.canyon = {
     { id: 'rex', look: 'explorer', name: 'Climber Rex', x: 19, y: 11, dir: 'down', moveTo: { x: 21, y: 12, dir: 'left' },
       trainer: { team: [['prickle', 10], ['cookie', 10], ['ziggy', 11]] },
       lines: ['Whoa there! This canyon pass is narrow and the woods beyond are wild.', 'Only trainers who can beat me get to climb past. Ready?'],
-      after: ['Nice climbing! The woods are up ahead. Watch out for ferrets, they\'re sneaky!'] },
+      after: ['Nice climbing! The woods are up ahead. Watch out for the cats, they\'re sneaky!'] },
   ],
   chests: [{ id: 'cany1', x: 2, y: 5, item: 'bugs', qty: 3 }, { id: 'cany2', x: 37, y: 27, item: 'bandage', qty: 3 }],
-  wild: [
-    { sp: 'ziggy', min: 6, max: 10, w: 6 }, { sp: 'prickle', min: 6, max: 10, w: 6 }, { sp: 'noodle', min: 6, max: 10, w: 5 },
-    { sp: 'nibbles', min: 6, max: 10, w: 5 }, { sp: 'cookie', min: 6, max: 10, w: 5 },
-    { sp: 'spike', min: 10, max: 11, w: 1 }, { sp: 'thistle', min: 10, max: 11, w: 1 }, { sp: 'bandit', min: 10, max: 11, w: 1 },
-  ],
+  // Pebble Canyon: hedgehogs, gerbils and hamsters, and their grown-ups
+  wild: [{ sp: 'prickle', min: 6, max: 10, w: 6 }, { sp: 'cookie', min: 6, max: 10, w: 6 }, { sp: 'alvin', min: 6, max: 10, w: 6 }, { sp: 'thistle', min: 10, max: 11, w: 1 }, { sp: 'cream', min: 10, max: 11, w: 1 }, { sp: 'nugget', min: 10, max: 11, w: 1 }],
 };
 MAPS.marsh = {
   name: 'Misty Marsh', music: 'marsh', dark: true, bg: '#1a3a2a', bsky: '#a8c8b8', bground: '#5a8a5a',
@@ -4977,7 +5029,7 @@ MAPS.marsh = {
       lines: ['Ribbit! That is frog for LET US BATTLE!'], after: ['Croak... that is frog for YOU WIN.'], trainer: { team: [['ribbit', 13], ['croaker', 13]] } },
     { id: 'sedge', look: 'lily', name: 'Reed Cutter Sedge', x: 22, y: 8, dir: 'left', sight: 5,
       lines: ['Nobody crosses my reed patch without a battle!'], after: ['All right, all right. Cross away!'], trainer: { team: [['quackers', 14], ['tank', 14], ['bandit', 14]] } },
-    { id: 'bea', look: 'lily', name: 'Botanist Bea', x: 21, y: 27, dir: 'left', lines: ['I study marsh plants! Watch your step, frogs and ducks hide in every reed.'] },
+    { id: 'bea', look: 'lily', name: 'Botanist Bea', x: 21, y: 27, dir: 'left', lines: ['I study marsh plants! Watch your step, frogs and lizards hide in every reed.'] },
     { id: 'boss_marsh', hp: 2.5, boss: 'croaker', look: 'explorer', name: 'Gloop', x: 19, y: 14, dir: 'down', moveTo: { x: 20, y: 15, dir: 'down' }, music: 'boss',
       lines: ['A huge shape rises out of the reeds with a mighty CROAK!', 'It is Gloop, the boss of Misty Marsh. It will not budge until you beat it!'],
       after: ['Gloop gives a happy croak, hops aside and lets you by.'], trainer: { team: [['croaker', 15]] } },
@@ -4987,15 +5039,9 @@ MAPS.marsh = {
       after: ['You can cross. Frosty Peak is straight north. Bundle up!'] },
   ],
   chests: [{ id: 'mars1', x: 2, y: 1, item: 'big', qty: 2 }, { id: 'mars2', x: 37, y: 27, coins: 200 }],
-  wild: [
-    { sp: 'noodle', min: 10, max: 14, w: 4 }, { sp: 'ribbit', min: 10, max: 13, w: 4 },
-    { sp: 'bandit', min: 11, max: 14, w: 2 }, { sp: 'croaker', min: 12, max: 14, w: 2 },
-  ],
-  pond: [
-    { sp: 'croaker', min: 11, max: 14, w: 3 }, { sp: 'quackers', min: 11, max: 14, w: 3 }, { sp: 'tank', min: 11, max: 14, w: 2 },
-    { sp: 'goldie', min: 11, max: 14, w: 2 }, { sp: 'puddles', min: 10, max: 12, w: 2 }, { sp: 'shelly', min: 10, max: 12, w: 2 },
-  ],
-  byTile: { m: [{ sp: 'truffle', min: 10, max: 13, w: 2 }, { sp: 'hamlet', min: 12, max: 14, w: 1 }] },
+  // Misty Marsh: frogs, lizards and cats, and their grown-ups; goldfish by fishing
+  wild: [{ sp: 'ribbit', min: 10, max: 13, w: 4 }, { sp: 'ziggy', min: 10, max: 13, w: 4 }, { sp: 'mittens', min: 10, max: 13, w: 4 }, { sp: 'croaker', min: 12, max: 14, w: 2 }, { sp: 'spike', min: 12, max: 14, w: 2 }, { sp: 'shadow', min: 12, max: 14, w: 2 }],
+  fish: [{ sp: 'goldie', min: 11, max: 14, w: 1 }],
 };
 MAPS.peak = {
   name: 'Frosty Peak', music: 'peak', bg: '#dce8f8', bsky: '#dceeff', bground: '#f4f8ff',
@@ -5061,11 +5107,8 @@ MAPS.peak = {
         final: ['You saved them all! You\'re the greatest Pet Champion ever!'] },
   ],
   chests: [{ id: 'peak1', x: 1, y: 29, item: 'big', qty: 2 }, { id: 'peak2', x: 24, y: 2, coins: 300 }],
-  wild: [
-    { sp: 'hopscotch', min: 13, max: 17, w: 4 }, { sp: 'squeakers', min: 13, max: 17, w: 3 }, { sp: 'bandit', min: 13, max: 17, w: 3 },
-    { sp: 'rocky', min: 14, max: 17, w: 3 }, { sp: 'shadow', min: 14, max: 17, w: 3 }, { sp: 'clover', min: 13, max: 15, w: 2 }, { sp: 'nibbles', min: 13, max: 15, w: 2 },
-    { sp: 'fox', min: 13, max: 14, w: 3 }, { sp: 'snowfox', min: 15, max: 17, w: 2 },
-  ],
+  // Frosty Peak: foxes, ferrets and bunnies, and their grown-ups
+  wild: [{ sp: 'fox', min: 13, max: 14, w: 3 }, { sp: 'noodle', min: 13, max: 14, w: 3 }, { sp: 'clover', min: 13, max: 14, w: 3 }, { sp: 'snowfox', min: 15, max: 17, w: 2 }, { sp: 'bandit', min: 13, max: 17, w: 3 }, { sp: 'hopscotch', min: 13, max: 17, w: 3 }],
 };
 const ALL_CHESTS = [];
 for (const k in MAPS) for (const c of MAPS[k].chests) ALL_CHESTS.push(c.id);
@@ -5081,7 +5124,10 @@ function exitAt(map, x, y) {
 }
 function doorAt(map, x, y) { return map.doors.find(d => d.x === x && d.y === y) || null; }
 // NPCs with moveTo step aside once they've been beaten.
+const NOWHERE = { x: -99, y: -99, dir: 'down' };
+function titanHere(n) { return !!(G && G.flags && G.flags.gizmo && !G.flags[n.id]); }   // Titans show up once Dr. Gizmo is beaten, and are gone once they join you
 function npcPos(n) {
+  if (n.titan) return !titanHere(n) ? NOWHERE : n.spots ? n.spots[Math.min(G.flags[n.id + '_n'] || 0, n.spots.length - 1)] : n;
   if (n.moveTo && G && G.flags && G.flags[n.id]) return n.moveTo;
   return n;
 }
@@ -5104,14 +5150,22 @@ function wildTable(map, x, y) {
   if (map.pond && nearWater(map, x, y)) return map.pond;     // water pets live in the reeds
   return map.wild;
 }
-function rollWild(map, x, y) { return rollWildTable(wildTable(map, x, y)); }
-function rollWildTable(table) {
+// After Dr. Gizmo is beaten, wild pets everywhere are much stronger (so teams can train toward the Titans and Lv 100), and they are met grown up.
+const POST_WILD = { pawsville: 24, farm: 26, meadow: 26, woods: 26, canyon: 27, marsh: 28, peak: 28, dunes: 32, jungle: 34, lake: 44 };
+function postBonus(map) { return G && G.flags && G.flags.gizmo ? (map.post || 0) : 0; }
+function wildPet(e, bonus) {
+  const lv = rint(e.min, e.max) + bonus; let sp = e.sp;
+  if (bonus) while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo;
+  return createPet(sp, lv);
+}
+function rollWild(map, x, y) { return rollWildTable(wildTable(map, x, y), postBonus(map)); }
+function rollWildTable(table, bonus = 0) {
   const tab = (table || []).filter(e => SPECIES[e.sp].type !== 'Fish');   // fish are caught by fishing, never met in the grass
   if (!tab.length) return null;
   let total = 0; for (const e of tab) total += e.w;
   let r = Math.random() * total;
-  for (const e of tab) { r -= e.w; if (r <= 0) return createPet(e.sp, rint(e.min, e.max)); }
-  const e = tab[tab.length - 1]; return createPet(e.sp, rint(e.min, e.max));
+  for (const e of tab) { r -= e.w; if (r <= 0) return wildPet(e, bonus); }
+  return wildPet(tab[tab.length - 1], bonus);
 }
 
 // ---------------------------------------------------------------------
@@ -5138,6 +5192,8 @@ const STORY = {
     'Your pets fought so hard for you... Maybe pets aren\'t for experiments. Maybe they\'re for... friendship?',
     'Ugh, that\'s so sweet I need to sit down. Fine! I\'ll let them all go.',
   ],
+  titans: ['News travels fast: giant pets called Titans have appeared at Sunny Farm, Pebble Canyon, Sunny Dunes, Parrot Jungle and Splash Lake!',
+    'Beat a Titan and it joins your team. Wild pets everywhere have grown stronger too, and your own pets can now grow all the way to Lv 100!'],
   cagesOpen: 'Click, click, click! Every cage pops open, and the pets dash home to their families!',
   gizmoPromise: 'Dr. Gizmo promises to use his science for good from now on. No more pet experiments!',
   gift: 'One little Kiwi from the cages won\'t leave your side. It wants to come with you!',
@@ -5177,8 +5233,8 @@ const QUESTS = [
     pickup: 'You found Explorer Juno\'s compass, half buried in the sand!',
     thanks: 'My compass! Now I\'ll never get lost again. Probably. Thanks!', reward: { coins: 100, seeds: 3 } },
   { id: 'basket', giver: 'pat', kind: 'item', title: 'Pat\'s picnic basket', map: 'meadow', x: 41, y: 8, ask: [
-      'A sneaky bunny grabbed my picnic basket and hopped away with it!', 'It went north, across the stream. Could you get it back?'],
-    hint: 'The bunny dropped my basket north of the stream in Meadow Path, near the east edge.',
+      'A sneaky puppy grabbed my picnic basket and ran away with it!', 'It went north, across the stream. Could you get it back?'],
+    hint: 'The puppy dropped my basket north of the stream in Meadow Path, near the east edge.',
     pickup: 'You found Picnic Pat\'s picnic basket! Only one sandwich is missing.',
     thanks: 'My basket! Have some snacks for your pets, too.', reward: { coins: 50, carrot: 3, apple: 3 } },
   { id: 'bottle', giver: 'hazel', kind: 'item', title: 'Hazel\'s water bottle', map: 'canyon', x: 37, y: 2, ask: [
@@ -5196,12 +5252,12 @@ const QUESTS = [
     hint: 'Befriend a mouse (Nibbles or Squeakers) and show it to Milo. Mice love Seeds.',
     thanks: 'Whoa, a real mouse! Look at those big ears! Thanks for showing me!', reward: { coins: 60, seeds: 2 } },
   { id: 'hedgehog', giver: 'wren', kind: 'show', show: ['prickle', 'thistle'], title: 'Show Wren a hedgehog',
-    ask: ['I\'ve been trying to spot a hedgehog for weeks. If you befriend one, please show me!'],
-    hint: 'Befriend a hedgehog (Prickle or Thistle) and show it to Birdwatcher Wren. Hedgehogs love Bugs.',
+    ask: ['I\'ve been trying to spot a hedgehog for weeks, but they live far away in Pebble Canyon. If you befriend one, please show me!'],
+    hint: 'Befriend a hedgehog (Prickle or Thistle) and show it to Birdwatcher Wren. Hedgehogs live in Pebble Canyon and love Bugs.',
     thanks: 'A hedgehog! Look at its tiny nose. This is the best day of my birdwatching life!', reward: { coins: 120, bugs: 2 } },
   { id: 'turtle', giver: 'bea', kind: 'show', show: ['shelly', 'tank'], title: 'Show Bea a turtle',
-    ask: ['I\'m writing a book about marsh turtles. Could you befriend one and show me?'],
-    hint: 'Befriend a turtle (Shelly or Tank) and show it to Botanist Bea. Turtles love Lettuce.',
+    ask: ['I\'m writing a book about turtles, but none live in this marsh. Could you befriend one at Splash Lake and show me?'],
+    hint: 'Befriend a turtle (Shelly or Tank) and show it to Botanist Bea. Turtles live at Splash Lake and love Lettuce.',
     thanks: 'A turtle! I\'ll draw it for chapter one. Thank you!', reward: { coins: 150, lettuce: 3 } },
   { id: 'macaw', giver: 'ivy', kind: 'show', show: ['mango'], title: 'Show Ivy a Mango',
     ask: ['I\'ve heard of a beautiful grown-up parrot called Mango. If you ever have one, show me!'],
@@ -5299,6 +5355,29 @@ function growMaps() {
   for (const q of QUESTS) if (q.x !== undefined) { const x = q.x, y = q.y; q.x = gx(q.map, x); q.y = gy(q.map, y); }
 }
 growMaps();
+for (const k in POST_WILD) MAPS[k].post = POST_WILD[k];
+// ---- The Titans (user's design). Written coordinates, like everything else; `hp` multiplies the Titan's HP in its battle.
+// The monkey has four `spots`: beat it and it swings to the next tree, and only the fourth win makes it join. The whale has no place on a map: it is found by fishing at Splash Lake.
+const TITANS = [
+  { id: 'titan_chicken', sp: 'chicken', name: 'Big Cluck', lv: 35, hp: 1.85, map: 'farm', x: 24, y: 17,
+    lines: ['BAWK! A chicken as big as a barn stomps across the field!', 'It is Big Cluck, the Titan of Sunny Farm. Beat it and it will join you!'] },
+  { id: 'titan_horse', sp: 'horse', name: 'Gallop', lv: 40, hp: 1.6, map: 'canyon', x: 8, y: 7,
+    lines: ['The canyon echoes with thundering hooves. A horse far bigger than any pony rears up!', 'It is Gallop, the Titan of Pebble Canyon. Beat it and it will join you!'] },
+  { id: 'titan_spikeball', sp: 'spikeball', name: 'Spiky', lv: 45, hp: 1.52, map: 'dunes', x: 10, y: 21,
+    lines: ['A giant ball of spikes rolls over the dunes and uncurls. It is a huge hedgehog!', 'It is Spiky, the Titan of Sunny Dunes. Beat it and it will join you!'] },
+  { id: 'titan_monkey', sp: 'monkey', name: 'Swingo', lv: 50, hp: 1.75, map: 'jungle', x: 20, y: 16, spots: [[20, 16], [16, 15], [5, 5], [19, 5]],
+    lines: ['OOH OOH AH AH! A massive monkey drops out of the trees!', 'It is Swingo, the Titan of Parrot Jungle. It never stays put: you must beat it 4 times!'] },
+  { id: 'titan_whale', sp: 'whale', name: 'Big Blue', lv: 60, hp: 1.15, map: 'lake', fished: true,
+    lines: ['The line goes tight. The whole lake rises... it is a WHALE!', 'It is Big Blue, the Titan of Splash Lake. Beat it and it will join you!'] },
+];
+for (const t of TITANS) {
+  t.titan = true; t.boss = t.sp; t.look = 'explorer'; t.dir = 'down'; t.music = 'boss'; t.trainer = { team: [[t.sp, t.lv]] };
+  if (t.fished) continue;
+  t.x = gx(t.map, t.x); t.y = gy(t.map, t.y);
+  if (t.spots) t.spots = t.spots.map(([x, y]) => ({ x: gx(t.map, x), y: gy(t.map, y), dir: 'down' }));
+  MAPS[t.map].npcs.push(t);
+}
+function titansWon() { return G ? TITANS.filter(t => G.flags[t.id]).length : 0; }
 const QUEST_BY_GIVER = {};
 for (const q of QUESTS) QUEST_BY_GIVER[q.giver] = q;
 function questState(q) { return (G && G.quests && G.quests[q.id]) || 'new'; }
@@ -5361,7 +5440,7 @@ async function showTasks() {
 }
 function goalText() {
   if (!G) return '';
-  if (G.flags.gizmo) return 'Goal: You saved the pets! Visit the Farm, Lake, Dunes and Jungle to find every pet.';
+  if (G.flags.gizmo) return titansWon() < TITANS.length ? 'Goal: Beat the Titans (' + titansWon() + '/' + TITANS.length + '): Farm, Canyon, Dunes, Jungle, and one you must fish for at the Lake.' : 'Goal: You tamed every Titan! Can you raise a pet to Lv 100?';
   if (G.flags.maple) return 'Goal: Stop Dr. Gizmo! His lab is just past the summit of Frosty Peak.';
   const r = ribbonCount();
   if (r < 4) return 'Goal: Win the 4 Trail Ribbons (' + r + '/4) from the Farm, Lake, Dunes and Jungle guardians.';
@@ -5671,7 +5750,7 @@ function hpBar(x, y, w, cur, max) {
   barFrame(x, y, w, 6, f, hpColor(f));
 }
 function xpBar(x, y, w, p) {
-  const f = p.lv >= MAX_LV ? 1 : clamp(p.xp / toNext(p.lv), 0, 1);
+  const f = p.lv >= levelCap() ? 1 : clamp(p.xp / toNext(p.lv), 0, 1);
   barFrame(x, y, w, 4, f, COL.xp);
 }
 // Type tags: a rounded pill in the type's colour with a little icon (paw, whiskers, seed, burrow...).
@@ -5694,6 +5773,7 @@ const TYPE_ICON = {
   Pig:      ['.#####.', '#######', '#.#.#.#', '#.#.#.#', '#######', '.#####.', '.......'],
   Fox:      ['#.....#', '##...##', '#######', '#.###.#', '.#####.', '..###..', '...#...'],
   Snake:    ['.#####.', '##.....', '##.....', '.#####.', '.....##', '.....##', '#####..'],
+  Titan:    ['...#...', '..###..', '#######', '.#####.', '.##.##.', '##...##', '.......'],
   Normal:   ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
 };
 const TYPE_ICON_SPR = {};
@@ -6109,9 +6189,8 @@ function interact() {
 // ---- Fishing: face water and press Talk. The line goes out, a fish bites after a little while, and then a marker
 // slides along a bar: press when it is in the green and the fish is yours. Fish never appear in battles.
 function fishTable(map) {
-  const t = (map.pond || []).filter(e => SPECIES[e.sp].type === 'Fish');
-  if (t.length) return t;
-  const lv = (map.pond || map.wild || [{ min: 3, max: 6 }])[0];   // water with no fish of its own still has little goldfish
+  if (map.fish) return map.fish;
+  const lv = (map.pond || map.wild || [{ min: 3, max: 6 }])[0];   // water with no fish table of its own still has little goldfish
   return [{ sp: 'bubbles', min: lv.min, max: lv.max, w: 1 }];
 }
 const FISH_BAR = { w: 96, zone: 28, speed: 1.25, passes: 4 };
@@ -6162,10 +6241,15 @@ async function goFishing(fx, fy) {
   const res = await new Promise(r => push(new FishingScreen(fx, fy, r)));
   if (res === 'quit') return;
   if (res !== 'catch') { sfx('catchFail'); await say(res === 'slow' ? 'Too slow! The fish let go and swam away. Cast again!' : 'Oops, not in the green! The fish slipped off the line. Cast again!'); return; }
+  const whale = TITANS.find(t => t.fished && t.map === G.map);
+  if (whale && titanHere(whale)) {   // after Dr. Gizmo: the whale takes the bait on the third catch at the latest, and then every time until it is beaten
+    G.flags.whale_casts = (G.flags.whale_casts || 0) + 1;
+    if (G.flags.whale_found || G.flags.whale_casts >= 3 || Math.random() < 0.34) { G.flags.whale_found = true; sfx('zap'); await say('Something HUGE is pulling on the line!'); await titanFight(whale); return; }
+  }
   const tab = fishTable(world.map); let total = 0; for (const e of tab) total += e.w;
   let r = Math.random() * total, got = tab[tab.length - 1];
   for (const e of tab) { r -= e.w; if (r <= 0) { got = e; break; } }
-  const fish = createPet(got.sp, rint(got.min, got.max));
+  const fish = wildPet(got, postBonus(world.map));
   fish.pending = [];
   sfx('catchOk');
   G.stats.caught++;
@@ -6199,9 +6283,37 @@ async function useMachine() {
   saveGame();
 }
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+// A Titan battle: one huge pet with extra HP, no treats and no Bandages. Win and it joins you (the monkey only after four wins).
+async function titanFight(t) {
+  const n = G.flags[t.id + '_n'] || 0;
+  if (t.spots && n > 0) await say(t.name + ' hoots and beats its chest. Round ' + (n + 1) + ' of ' + t.spots.length + '!');
+  else for (const l of t.lines) await say(l);
+  const e = createPet(t.sp, t.lv, MAX_LV); e.boss = t.hp; e.nick = t.name; e.hp = maxHp(e);
+  const res = await startBattle({ wild: false, enemies: [e], trainer: t, music: t.music });
+  if (res !== 'win') return false;
+  if (t.spots && n + 1 < t.spots.length) {
+    G.flags[t.id + '_n'] = n + 1;
+    sfx('run');
+    await say(t.name + ' grabs a vine and swings away to another tree! Beaten ' + (n + 1) + ' of ' + t.spots.length + ' times. Go and find it!');
+    saveGame();
+    return false;
+  }
+  G.flags[t.id] = true;
+  const pet = createPet(t.sp, t.lv, MAX_LV);
+  sfx('catchOk');
+  G.stats.caught++;
+  await say(t.name + ' bows its giant head. You earned its respect! The ' + SPECIES[t.sp].name + ' joined your team!');
+  await nicknamePet(pet);
+  if (G.party.length < PARTY_MAX) G.party.push(pet);
+  else { G.pen.push(pet); await say('Your party is full, so ' + petName(pet) + ' went to rest in the Pet Pen at the Clinic.'); }
+  if (titansWon() === TITANS.length) await say('Amazing, {name}! All ' + TITANS.length + ' Titans are on your side. You are a true Titan Tamer!');
+  saveGame();
+  return true;
+}
 async function talkTo(npc) {
   world.npcDir[npc.id] = OPPOSITE[G.dir];
   sfx('confirm');
+  if (npc.titan) { await titanFight(npc); return; }
   if (npc.trainer && !G.flags[npc.id] && npc.needsRibbons && ribbonCount() < npc.needsRibbons) {
     await say('Hello, {name}. I only battle trainers who have earned all 4 Trail Ribbons.', npc.name);
     await say('Beat the guardians of Sunny Farm, Splash Lake, Sunny Dunes and Parrot Jungle. You have ' + ribbonCount() + ' of 4 so far.', npc.name);
@@ -6322,6 +6434,7 @@ const STORY_SCRIPTS = {
     G.flags.gizmo = true;
     saveGame();
     await showWin();
+    for (const l of STORY.titans) await say(l);
   },
 };
 function chestLabel(c) {
@@ -6601,7 +6714,7 @@ class SummaryScreen {
     const tw = typeTag(petType(p), 176, 30);
     if (p.nick) drawText('the ' + SPECIES[p.sp].name, 182 + tw, 31, COL.dim);
     hpBar(176, 46, 120, p.hp, maxHp(p)); drawText('HP ' + p.hp + '/' + maxHp(p), 304, 45, COL.ink);
-    xpBar(176, 60, 120, p); drawText(p.lv >= MAX_LV ? 'XP MAX' : 'XP ' + p.xp + '/' + toNext(p.lv), 304, 58, COL.ink);
+    xpBar(176, 60, 120, p); drawText(p.lv >= levelCap() ? 'XP MAX' : 'XP ' + p.xp + '/' + toNext(p.lv), 304, 58, COL.ink);
     box(166, 82, 258, 76);
     drawText('ATTACK  ' + s.atk, 176, 89, COL.ink);
     drawText('DEFENSE ' + s.def, 176, 99, COL.ink);
@@ -6645,8 +6758,8 @@ function bagOptions(battle) {
   const wild = battle && battle.wild ? battle.enemy : null;
   return ITEM_ORDER.map(k => ({ label: (wild && ITEMS[k].treat && likesTreat(wild, k) ? '\u2665 ' : '  ') + ITEMS[k].name, right: ITEMS[k].rod ? (G.bag[k] ? 'Yes' : 'No') : '\u00D7' + G.bag[k] }));
 }
-// The big fights (bosses, Trail Ribbon guardians, the Champion and Dr. Gizmo) allow no Bandages (user's rule).
-function noBandages(npc) { return !!npc && !!(npc.boss || npc.ribbon || npc.champion || npc.id === 'gizmo'); }
+// The big fights (bosses, Titans, Trail Ribbon guardians, the Champion and Dr. Gizmo) allow no Bandages (user's rule).
+function noBandages(npc) { return !!npc && !!(npc.boss || npc.titan || npc.ribbon || npc.champion || npc.id === 'gizmo'); }
 const NO_BANDAGE_TEXT = 'No Bandages in this big battle! Your pets must win on their own.';
 const FISH_HOW = 'To fish, stand at the edge of some water, face it and press the Talk button. Then wait for a bite!';
 // Returns true if an item was used (in battle this uses the turn).
@@ -6671,7 +6784,7 @@ async function bagMenu(inBattle, battle) {
     if (G.bag[key] <= 0) { await say('You don\'t have any ' + ITEMS[key].pl + '.'); continue; }
     if (ITEMS[key].treat) {
       if (!inBattle) { await say('Treats are for making friends with wild pets. Offer one in a wild battle!'); continue; }
-      if (!battle.wild) { await say(battle.enemy.boss ? petName(battle.enemy) + ' is a boss. It won\'t take treats!' : 'You can\'t give Treats to another trainer\'s pet!'); continue; }
+      if (!battle.wild) { await say(battle.enemy.boss ? petName(battle.enemy) + (battle.o.trainer.titan ? ' is a Titan' : ' is a boss') + '. It won\'t take treats!' : 'You can\'t give Treats to another trainer\'s pet!'); continue; }
       return { treat: key };
     }
     if (inBattle && noBandages(battle.o.trainer)) { await say(NO_BANDAGE_TEXT); continue; }
@@ -7517,7 +7630,7 @@ class BattleScreen {
     // enemy info
     if (!this.caught && this.eIn >= 1) {
       box(10, 12, 178, 40);
-      const label = (this.wild ? 'Wild ' : this.enemy.boss ? 'Boss ' : '') + petName(this.enemy);
+      const label = (this.wild ? 'Wild ' : this.enemy.boss ? (this.o.trainer && this.o.trainer.titan ? 'Titan ' : 'Boss ') : '') + petName(this.enemy);
       drawText(label, 18, 18, COL.ink);
       drawTextR('Lv ' + this.enemy.lv, 180, 18, COL.ink);
       typeTag(petType(this.enemy), 18, 30);
@@ -7660,7 +7773,7 @@ async function onEnemyKO(B) {
   const xp = xpReward(e.lv, !B.wild);
   let benchedGot = 0;
   for (const p of G.party) {
-    if (isTired(p) || p.lv >= MAX_LV) continue;
+    if (isTired(p) || p.lv >= levelCap()) continue;
     const full = B.part.has(p);
     const amt = full ? xp : Math.floor(xp / 2);
     const ev = gainXP(p, amt);
@@ -7751,6 +7864,7 @@ async function battleTurn(B) {
   if (act.kind === 'run') {
     sfx('run');
     if (B.wild) await bsay('You got away safely!');
+    else if (B.o.trainer.titan) await bsay('You backed away. ' + B.o.trainer.name + ' watches you go.');
     else if (B.o.trainer.boss) await bsay('You backed away. ' + B.o.trainer.name + ' is still blocking the way.');
     else await bsay('You left the battle. ' + B.o.trainer.name + ' says: "Come back and try again any time!"');
     return 'run';
@@ -7793,7 +7907,7 @@ async function startBattle(o) {
   await fadeTo(0, 10);
   await wait(22);
   if (o.wild) await bsay('A wild ' + petName(B.enemy) + ' jumped out of the grass!');
-  else if (o.trainer.boss) await bsay('Boss ' + o.trainer.name + ' wants to battle!');
+  else if (o.trainer.boss) await bsay((o.trainer.titan ? 'Titan ' : 'Boss ') + o.trainer.name + ' wants to battle!');
   else { await bsay(o.trainer.name + ' wants to battle!'); await bsay(o.trainer.name + ' sends out ' + petName(B.enemy) + '!'); }
   if (noBandages(o.trainer)) await bsay('This is a big battle: no Bandages allowed!');
   B.setPlayer(lead);
@@ -7975,7 +8089,7 @@ function runSelfTest() {
   for (const k in MOVES) { const m = MOVES[k]; if (!(m.type === 'Normal' || TYPES.includes(m.type)) || !(m.power > 0)) dErr.push('bad move ' + k); }
   for (const k in SPECIES) {
     const s = SPECIES[k];
-    if (!TYPES.includes(s.type)) dErr.push(k + ' bad type');
+    if (!(s.titan ? s.type === 'Titan' : TYPES.includes(s.type))) dErr.push(k + ' bad type');
     if (!LEARNSETS[s.fam]) dErr.push(k + ' no learnset');
     if (s.evo && !SPECIES[s.evo]) dErr.push(k + ' evolves into missing ' + s.evo);
     if (s.machineEvo && (!SPECIES[s.machineEvo] || !SPECIES[s.machineEvo].machineOnly)) dErr.push(k + ' machine evolution ' + s.machineEvo);
@@ -8015,6 +8129,7 @@ function runSelfTest() {
       const s = flood(m);
       for (const n of m.npcs) {
         const q = npcPos(n);
+        if (n.titan) { met.add(n.id); continue; }   // Titans are checked on their own, below
         if (!met.has(n.id) && Object.values(DIRS).some(d => s.has((q.x + d[0]) + ',' + (q.y + d[1])))) { met.add(n.id); if (n.trainer) { G.flags[n.id] = true; more = true; } }
       }
     }
@@ -8054,10 +8169,37 @@ function runSelfTest() {
       if (!reach(d.x, d.y)) mErr.push(d.kind + ' door unreachable');
       if (bad(d.x, d.y + 1)) mErr.push(d.kind + ' door has no free tile in front');
     }
-    for (const n of m.npcs) { const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
+    for (const n of m.npcs) { if (n.titan) continue; const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
     for (const c of m.chests) { if (!TILE_INFO[tileAt(m, c.x, c.y)].walk) mErr.push(c.id + ' in a wall'); if (!nextTo(c.x, c.y)) mErr.push(c.id + ' cannot be reached'); }
     for (const n of m.npcs) if (n.moveTo && (!TILE_INFO[tileAt(m, n.moveTo.x, n.moveTo.y)].walk || exitAt(m, n.moveTo.x, n.moveTo.y))) mErr.push(n.id + ' steps aside into a wall');
     check('Map "' + m.name + '" (' + w + 'x' + h + ') is valid and fully reachable', !mErr.length, mErr.slice(0, 4).join('; '));
+  }
+  // Titans: hidden until Dr. Gizmo is beaten; then each one stands on open ground, can be reached, and blocks no exit. Beaten Titans are gone.
+  { const tErr = [], g0 = G;
+    G = { flags: {} };
+    if (TITANS.some(t => !t.fished && npcPos(t) !== NOWHERE) || TITANS.some(titanHere)) tErr.push('Titans show before Dr. Gizmo is beaten');
+    for (const t of TITANS) {
+      if (!SPECIES[t.sp] || !SPECIES[t.sp].titan || SPECIES[t.sp].evo || !noBandages(t)) tErr.push(t.id + ' data');
+      if (Object.values(MAPS).some(mm => [mm.wild, mm.pond, mm.fish, ...Object.values(mm.byTile || {})].some(tab => tab && tab.some(e => e.sp === t.sp)))) tErr.push(t.sp + ' can be met in the wild');
+      if (t.fished) continue;
+      const m = MAPS[t.map];
+      for (let k = 0; k < (t.spots ? t.spots.length : 1); k++) {
+        G = { flags: Object.assign({}, END_FLAGS, { [t.id]: false, [t.id + '_n']: k }) };
+        const q = npcPos(t), seen = flood(m);
+        if (q === NOWHERE || !TILE_INFO[tileAt(m, q.x, q.y)].walk || exitAt(m, q.x, q.y) || m.npcs.some(n => n !== t && npcPos(n).x === q.x && npcPos(n).y === q.y) || chestAt(m, q.x, q.y) || puzzleObjAt(m, q.x, q.y)) tErr.push(t.id + ' spot ' + k + ' is not open ground');
+        if (!Object.values(DIRS).some(d => seen.has((q.x + d[0]) + ',' + (q.y + d[1])))) tErr.push(t.id + ' spot ' + k + ' cannot be reached');
+        for (const e of m.exits) if (!seen.has(e.x + ',' + e.y)) tErr.push(t.id + ' blocks the way to ' + e.to);
+      }
+      G = { flags: Object.assign({}, END_FLAGS, { [t.id]: true }) };
+      if (npcPos(t) !== NOWHERE) tErr.push(t.id + ' is still there after joining you');
+    }
+    if (TITANS.map(t => t.map + t.lv).join() !== 'farm35,canyon40,dunes45,jungle50,lake60' || TITANS.find(t => t.sp === 'monkey').spots.length !== 4 || !TITANS.find(t => t.sp === 'whale').fished) tErr.push('Titan levels and places');
+    G = { flags: { gizmo: true } };
+    for (const k in POST_WILD) for (let i = 0; i < 30; i++) { const w = rollWild(MAPS[k], NaN, NaN) || rollWildTable(MAPS[k].pond, postBonus(MAPS[k])); if (w && (w.lv < 25 || w.lv > 60 || canEvolve(w))) tErr.push('wild ' + w.sp + ' Lv ' + w.lv + ' in ' + k + ' after Dr. Gizmo'); }
+    G = { flags: {} };
+    for (let i = 0; i < 30; i++) { const w = rollWild(MAPS.peak, NaN, NaN); if (w.lv > 17) tErr.push('wild levels rose before Dr. Gizmo'); }
+    G = g0;
+    check(TITANS.length + ' Titans appear only after Dr. Gizmo, never block a path, and wild pets grow stronger then', !tErr.length, [...new Set(tErr)].slice(0, 4).join('; '));
   }
   // Puzzles: every object stands on open ground, blocks nothing, can be reached, and every puzzle can be solved.
   { const pErr = [], spots = new Set();
@@ -8213,12 +8355,15 @@ function runSelfTest() {
   const found = new Set(), bErr2 = [];
   for (const k in MAPS) {
     const m = MAPS[k];
-    for (const tab of [m.wild, m.pond, ...Object.values(m.byTile || {})]) if (tab) for (const e of tab) { if (!SPECIES[e.sp]) bErr2.push(k + ' ' + e.sp); found.add(e.sp); }
+    for (const tab of [m.wild, m.pond, m.fish, ...Object.values(m.byTile || {})]) if (tab) for (const e of tab) { if (!SPECIES[e.sp]) bErr2.push(k + ' ' + e.sp); found.add(e.sp); }
     m.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (TILE_INFO[r[x]] && TILE_INFO[r[x]].grass && k !== 'pawsville' && !wildTable(m, x, y)) bErr2.push(k + ' grass without pets at ' + x + ',' + y); });
   }
   for (const k in SPECIES) if (SPECIES[k].evo && !found.has(k)) bErr2.push(SPECIES[k].name + ' lives nowhere');
-  const pnames = { farm: ['buddy', 'mittens', 'truffle', 'daisy'], lake: ['shelly', 'bubbles'], dunes: ['cookie', 'alvin', 'ziggy'], jungle: ['kiwi'] };
-  for (const k in pnames) for (const sp of pnames[k]) { const m = MAPS[k]; if (![m.wild, m.pond, ...Object.values(m.byTile || {})].some(t => t && t.some(e => e.sp === sp))) bErr2.push(sp + ' missing from ' + k); }
+  const pnames = { farm: ['buddy', 'truffle', 'daisy'], lake: ['shelly', 'bubbles', 'puddles', 'ribbit'], dunes: ['cookie', 'alvin', 'prickle', 'snake'], jungle: ['kiwi', 'ziggy', 'mittens'], canyon: ['prickle', 'cookie', 'alvin'], peak: ['fox', 'noodle', 'clover'], marsh: ['ribbit', 'ziggy', 'mittens'], woods: ['buddy', 'mittens', 'ziggy'], meadow: ['buddy', 'mittens', 'ziggy'] };
+  const only = { peak: ['Fox', 'Ferret', 'Rabbit'], marsh: ['Frog', 'Lizard', 'Cat'], canyon: ['Hedgehog', 'Gerbil', 'Hamster'], woods: ['Dog', 'Cat', 'Lizard'], jungle: ['Parrot', 'Lizard', 'Cat'], farm: ['Pig', 'Pony', 'Dog'], dunes: ['Hedgehog', 'Gerbil', 'Hamster', 'Snake'], lake: ['Duck', 'Frog', 'Turtle'] };   // the user's list of who lives where
+  for (const k in only) { const m = MAPS[k]; for (const tab of [m.wild, m.pond, ...Object.values(m.byTile || {})]) if (tab) for (const e of tab) if (!only[k].includes(SPECIES[e.sp].type)) bErr2.push(e.sp + ' should not live in ' + k); }
+  for (const k in MAPS) if (MAPS[k].fish && !MAPS[k].fish.every(e => SPECIES[e.sp].type === 'Fish')) bErr2.push(k + ' fish table');
+  for (const k in pnames) for (const sp of pnames[k]) { const m = MAPS[k]; if (![m.wild, m.pond, m.fish, ...Object.values(m.byTile || {})].some(t => t && t.some(e => e.sp === sp))) bErr2.push(sp + ' missing from ' + k); }
   check(Object.keys(MAPS).length + ' areas: every pet lives in a matching habitat', !bErr2.length, bErr2.slice(0, 4).join('; '));
 
   // 500 random battles
@@ -8229,12 +8374,12 @@ function runSelfTest() {
     for (const st of ['hp', 'atk', 'def', 'spd']) if (!Number.isFinite(s[st]) || s[st] <= 0) bErr.push(tag + ' bad ' + st);
     if (!Number.isInteger(p.hp) || p.hp < 0 || p.hp > s.hp) bErr.push(tag + ' hp ' + p.hp + '/' + s.hp);
     if (!Number.isInteger(p.lv) || p.lv < 1 || p.lv > MAX_LV) bErr.push(tag + ' lv ' + p.lv);
-    if (!Number.isInteger(p.xp) || p.xp < 0 || (p.lv < MAX_LV && p.xp >= toNext(p.lv)) || (p.lv === MAX_LV && p.xp !== 0)) bErr.push(tag + ' xp ' + p.xp);
+    if (!Number.isInteger(p.xp) || p.xp < 0 || (p.lv < EARLY_CAP && p.xp >= toNext(p.lv)) || (p.lv === EARLY_CAP && p.xp !== 0)) bErr.push(tag + ' xp ' + p.xp);
     if (!p.moves.length || p.moves.length > 4 || p.moves.some(m => !MOVES[m]) || new Set(p.moves).size !== p.moves.length) bErr.push(tag + ' moves ' + p.moves);
   };
   let totalTurns = 0, superCount = 0;
   for (let i = 0; i < 500 && bErr.length < 5; i++) {
-    const a = createPet(pick(sps), rint(1, MAX_LV)), b = createPet(pick(sps), rint(1, MAX_LV));
+    const a = createPet(pick(sps), rint(1, EARLY_CAP)), b = createPet(pick(sps), rint(1, EARLY_CAP));
     petOk(a, 'new'); petOk(b, 'new');
     let turns = 0;
     while (!isTired(a) && !isTired(b) && turns < 300) {
@@ -8262,7 +8407,8 @@ function runSelfTest() {
     if (canEvolve(win)) { const sp0 = win.sp; evolvePet(win); if (win.sp !== SPECIES[sp0].evo) bErr.push('evolution failed'); petOk(win, 'evolved'); }
   }
   const lvl = createPet('cookie', 1); gainXP(lvl, 1e7); petOk(lvl, 'max');
-  if (lvl.lv !== MAX_LV) bErr.push('cap not reached');
+  if (lvl.lv !== EARLY_CAP) bErr.push('cap not reached');
+  { const g0 = G; G = { flags: { gizmo: true } }; const hi = createPet('cookie', 1); gainXP(hi, 1e9); if (hi.lv !== 100 || hi.xp !== 0 || levelCap() !== 100) bErr.push('after Dr. Gizmo the cap should be Lv 100'); G = g0; if (levelCap() !== 30) bErr.push('before Dr. Gizmo the cap should be Lv 30'); }
   const fresh = createPet('buddy', 5);
   if (fresh.moves.length !== 2) bErr.push('Lv5 starter should know 2 moves');
   check('500 random battles: stats, HP, XP, levels and evolution stay valid', !bErr.length, bErr.slice(0, 4).join('; '));
@@ -8483,7 +8629,7 @@ function runSelfTest() {
   for (const k of TREAT_KEYS) if (!TYPES.some(t => TREAT_LIKES[t].includes(k))) trErr.push('nobody likes ' + k);
   for (const k in SPECIES) { const q = createPet(k, 8); q.hp = 1; for (const tk of TREAT_KEYS) if (likesTreat(q, tk) ? treatChance(q, tk) < catchChance(q) : treatChance(q, tk) >= catchChance(q) * 0.5) trErr.push(k + '/' + tk); }
   check(TREAT_KEYS.length + ' kinds of treats: every pet has a favorite and the wrong snack rarely works', !trErr.length, trErr.slice(0, 4).join('; '));
-  check(Object.keys(SPECIES).length + ' pets, ' + TYPES.length + ' types, ' + Object.keys(MOVES).length + ' moves', Object.keys(SPECIES).length === 38, 'expected 38 pets');
+  check(Object.keys(SPECIES).length + ' pets, ' + TYPES.length + ' types, ' + Object.keys(MOVES).length + ' moves', Object.keys(SPECIES).length === 43, 'expected 43 pets');
   // Difficulty curve: a typical team at the expected level should usually (but not always) win each big fight.
   const simTeams = (team, foes) => {
     let a = 0, b = 0;
@@ -8497,7 +8643,7 @@ function runSelfTest() {
     }
     return b >= foes.length;
   };
-  const allSp = Object.keys(SPECIES).filter(k => !SPECIES[k].machineOnly), curve = [];   // a usual team, before any Super Hamster
+  const allSp = Object.keys(SPECIES).filter(k => !SPECIES[k].machineOnly && !SPECIES[k].titan), curve = [];   // a usual team, before any Super Hamster
   const fights = [['rex', 3, 9, 'canyon'], ['boss_canyon', 3, 9, 'canyon'], ['fen', 3, 13, 'marsh'], ['boss_marsh', 3, 13, 'marsh'], ['bo', 3, 15, 'peak'], ['boss_peak', 3, 15, 'peak'], ['boss_jungle', 3, 12, 'jungle'], ['boss_dunes', 3, 11, 'dunes'], ['maple', 4, 21, 'peak'], ['gizmo', 6, 24, 'lab']];   // team size + level a player usually has
   let curveOK = true;
   for (const [id, size, lv, mapId] of fights) {
@@ -8512,6 +8658,19 @@ function runSelfTest() {
     if (pct < (npc.boss ? 35 : 45) || pct > 95) curveOK = false;   // not a wall, not a walkover (bosses may be a little tougher)
   }
   check('Harder but fair: a typical team wins ' + curve.join(', '), curveOK, curve.join(', '));
+  // Titans: six pets a few levels below the Titan should have a fair fight (the level a team would have from the stronger wild pets nearby).
+  { const tc = []; let tOK = true;
+    for (const [id, lv] of [['titan_chicken', 30], ['titan_horse', 35], ['titan_spikeball', 40], ['titan_monkey', 45], ['titan_whale', 52]]) {
+      const t = TITANS.find(q => q.id === id); let wins = 0;
+      for (let i = 0; i < 200; i++) {
+        const team = Array.from({ length: 6 }, () => { let sp = pick(allSp); while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo; return createPet(sp, lv, MAX_LV); });
+        const e = createPet(t.sp, t.lv, MAX_LV); e.boss = t.hp; e.hp = maxHp(e);
+        if (simTeams(team, [e])) wins++;
+      }
+      const pct = Math.round(wins / 2); tc.push(t.name + ' ' + pct + '%'); if (pct < 35 || pct > 92) tOK = false;
+    }
+    check('Titans are tough but beatable: six pets a few levels lower win ' + tc.join(', '), tOK, tc.join(', '));
+  }
   check('Every type beats at least one type and loses to at least one', TYPES.every(t => BEATS[t].length > 0 && weakTo(t).length > 0) && typeMult('Parrot', 'Lizard') === 1.5 && typeMult('Lizard', 'Cat') === 1.5 && typeMult('Cat', 'Parrot') === 1.5, 'unbalanced chart');
   check('Type chart produces super-effective hits', superCount > 0 && typeMult('Dog', 'Cat') === 1.5 && typeMult('Cat', 'Dog') === 0.67 && typeMult('Dog', 'Hamster') === 1 && typeMult('Normal', 'Cat') === 1, 'type chart wrong');
 
@@ -8562,6 +8721,8 @@ function runSelfTest() {
     'A pet that can use the machine is resting in the Pet Pen. Put it in your party at the Pet Clinic, then come back!', '{name} hops in. You pull the big lever... BZZZT! It tickles!', 'Put {name} in the machine?',
     '{name} grew into a Super Hamster! It looks stronger than ever!', '{name} grew into a Tiger! It looks stronger than ever!', 'Tip: Dr. Gizmo\'s Super Growth Machine in his lab turns a Nugget into a Super Hamster, and a Shadow into a Tiger!',
     'The Mega-Zapper crackles and fizzes. Better not touch it while Dr. Gizmo is around!', ...MAPS.lab.npcs.find(n => n.id === 'gizmo').final);
+  for (const t of TITANS) texts.push(...t.lines, t.name + ' bows its giant head. You earned its respect! The ' + SPECIES[t.sp].name + ' joined your team!', 'Titan ' + t.name + ' wants to battle!', 'You backed away. ' + t.name + ' watches you go.');
+  texts.push(...STORY.titans, 'Swingo grabs a vine and swings away to another tree! Beaten 3 of 4 times. Go and find it!', 'Swingo hoots and beats its chest. Round 4 of 4!', 'Something HUGE is pulling on the line!', 'Amazing, {name}! All 5 Titans are on your side. You are a true Titan Tamer!');
   let maxPages = 0;
   const longest = 'W'.repeat(NAME_MAX);
   for (let i = 0; i < texts.length; i++) texts[i] = String(texts[i]).replace(/\{name\}/g, longest);
@@ -8875,6 +9036,12 @@ function devView(v) {
     push(overworld); enterMap('lake', spot.x, spot.y, 'up'); world.banner = 0;
     const f = push(new FishingScreen(spot.x, spot.y - 1, () => {})); f.t = 40; if (!location.hash.includes('wait')) { f.phase = 'bite'; f.bt = 30; } else { f.phase = 'wait'; f.biteAt = 1e9; }
   }
+  else if (v === 'titan') {   // #view=titan&<0-3> : a Titan on its map.   #view=titan&<0-4>&battle : its battle, with a Lv 100 pet of yours
+    const t = TITANS[+(location.hash.split('&')[1] || 0)]; G.flags.gizmo = true;
+    if (location.hash.includes('battle')) { G.party = [createPet('snowfox', 100, MAX_LV), createPet('whale', 60, MAX_LV)]; const e = createPet(t.sp, t.lv, MAX_LV); e.boss = t.hp; e.nick = t.name; e.hp = maxHp(e); const B = push(new BattleScreen({ wild: false, enemies: [e], trainer: t })); B.eIn = 1; B.setPlayer(G.party[0]); B.pIn = 1; B.dispE = e.hp; push(new ActionMenu(B, () => {})); }
+    else if (location.hash.includes('party')) { G.party = [createPet('snowfox', 100, MAX_LV), createPet('whale', 60, MAX_LV), createPet('monkey', 50, MAX_LV)]; push(new PartyScreen(() => {})); }
+    else { push(overworld); enterMap(t.map, t.x, t.y + 2, 'up'); world.banner = 0; }
+  }
   else if (v === 'tiger') { const s = push(new EvolveScreen('shadow', 'tiger')); s.done = true; }
   else if (v === 'superham') { const s = push(new EvolveScreen('nugget', 'superham')); s.done = true; }
   else if (v === 'dialog') { push(overworld); enterMap('pawsville', gx('pawsville', 11), gy('pawsville', 9), 'right'); world.banner = 0; push(new MessageScreen(MAPS.pawsville.npcs[0].lines[1], () => {}, 'Granny Rose')); }
@@ -9080,7 +9247,7 @@ async function runSmoke() {
         ok('No Bandages in boss, guardian, Champion and Dr. Gizmo battles', refused && r === false && noBandages(boss) && noBandages(MAPS.lab.npcs.find(n => n.id === 'gizmo')) && noBandages(MAPS.farm.npcs.find(n => n.id === 'dale')) && Object.values(MAPS).some(mm => mm.npcs.some(n => n.champion && noBandages(n))) && !noBandages(MAPS.canyon.npcs.find(n => n.id === 'rex')) && !noBandages(null));
         G.bag.bandage = band0; G.party[0].hp = hp0; bagMenu.last = last0; }
       ok('Beating the boss makes it step aside', await mash(idle, 1500) && G.flags.boss_canyon === true && isWalkable(MAPS.canyon, gx('canyon', 19), gy('canyon', 9)));
-      ok('Bosses: canyon Lv 12, marsh Lv 15, peak Lv 20, Dr. Gizmo Lv 28', ['canyon', 'marsh', 'peak'].map(k => MAPS[k].npcs.find(n => n.boss).trainer.team[0][1]).join() === '12,15,20' && MAPS.lab.npcs.find(n => n.id === 'gizmo').trainer.team.every(t => t[1] === 28) && MAX_LV === 30);
+      ok('Bosses: canyon Lv 12, marsh Lv 15, peak Lv 20, Dr. Gizmo Lv 28', ['canyon', 'marsh', 'peak'].map(k => MAPS[k].npcs.find(n => n.boss).trainer.team[0][1]).join() === '12,15,20' && MAPS.lab.npcs.find(n => n.id === 'gizmo').trainer.team.every(t => t[1] === 28) && EARLY_CAP === 30 && MAX_LV === 100);
       G.flags = flags0; G.party = savedParty; G.coins = coins0; Object.assign(G.stats, stats0); enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5); }
     // Leaving a trainer battle, and tips from helpful characters.
     { const rex = MAPS.canyon.npcs.find(n => n.id === 'rex'), savedParty = G.party;
@@ -9154,8 +9321,8 @@ async function runSmoke() {
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' })); await wait(20);
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' })); await wait(40);
     ok('Walking east from town reaches Sunny Farm', G.map === 'farm' && !exitAt(world.map, G.x, G.y));
-    ok('Piglets live in the mud, puppies in the wheat, ducklings by the pond',
-      wildTable(MAPS.farm, gx('farm', 15), gy('farm', 4))[0].sp === 'truffle' && wildTable(MAPS.farm, gx('farm', 4), gy('farm', 13)).some(e => e.sp === 'buddy') && wildTable(MAPS.farm, gx('farm', 16), gy('farm', 13)).some(e => e.sp === 'puddles'));
+    ok('Piglets live in the mud, puppies and ponies in the wheat and by the pond',
+      wildTable(MAPS.farm, gx('farm', 15), gy('farm', 4))[0].sp === 'truffle' && wildTable(MAPS.farm, gx('farm', 4), gy('farm', 13)).some(e => e.sp === 'buddy') && wildTable(MAPS.farm, gx('farm', 16), gy('farm', 13)).some(e => e.sp === 'daisy'));
     enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5);
     ok('Started with Mittens Lv 5, 3 Fish + 1 of every other treat, 2 Bandages, 100 coins', G && G.party[0].sp === 'mittens' && G.party[0].lv === 5 && G.bag.fish === 3 && G.bag.bone === 1 && G.bag.bandage === 2 && G.coins === 100);
     // Walk: turn and walk right along the path.
@@ -9262,6 +9429,47 @@ async function runSmoke() {
       await mash(idle, 60);
       ok('Fishing: no rod sends you to the shop; a miss loses the fish; a press in the green catches one', need && waited && missed && G.party.length === 2 && petType(G.party[1]) === 'Fish' && G.bag.rod === 1 && G.stats.caught === caught0 + 1);
       G.flags = flags0; G.party = keepParty; G.bag = keepBag; G.pen = keepPen; G.stats.caught = caught0; }
+    // Titans: hidden until Dr. Gizmo is beaten; beat one and it joins you. The monkey takes four wins, and the whale is found by fishing.
+    { const keepParty = G.party, keepPen = G.pen.slice(), keepBag = Object.assign({}, G.bag), flags0 = Object.assign({}, G.flags), stats0 = Object.assign({}, G.stats), coins0 = G.coins;
+      const [hen, , , monkey, whale] = TITANS, inBattle = () => stack.some(q => q instanceof BattleScreen);
+      const winIt = async () => { await mash(() => !inBattle() && (idle() || topScreen() instanceof ChoiceScreen), 2500); };
+      const noNick = async () => { for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) { await key('Enter'); await wait(4); } await key('ArrowDown'); await key('Enter'); await mash(idle, 60); };
+      enterMap('farm', hen.x, hen.y + 1, 'up'); await wait(5);
+      const hidden = !npcAt(MAPS.farm, hen.x, hen.y) && isWalkable(MAPS.farm, hen.x, hen.y);
+      G.flags.gizmo = true; G.bag.rod = 1; G.bag.bandage = 5;
+      G.party = [createPet('tiger', 100, MAX_LV), createPet('tiger', 100, MAX_LV)];
+      ok('Titans stay hidden until Dr. Gizmo is beaten, then the giant chicken stands in Sunny Farm', hidden && npcAt(MAPS.farm, hen.x, hen.y) === hen);
+      runScript(() => talkTo(hen));
+      await mash(() => topScreen() instanceof ActionMenu, 300);
+      const BB = stack.find(q => q instanceof BattleScreen), e = BB && BB.enemy;
+      const fair = !!e && e.sp === 'chicken' && e.lv === 35 && maxHp(e) > petStats(e).hp && noBandages(BB.o.trainer) && !BB.wild;
+      await winIt(); await noNick();
+      ok('Beating the Lv 35 Titan makes it join you, and it leaves the map', fair && G.party.some(q => q.sp === 'chicken' && q.lv === 35 && q.hp === maxHp(q)) && G.flags.titan_chicken === true && !npcAt(MAPS.farm, hen.x, hen.y) && G.bag.bandage === 5);
+      const seenAt = [];
+      for (let r = 0; r < 4; r++) {
+        const q = npcPos(monkey); seenAt.push(q.x + ',' + q.y);
+        enterMap('jungle', q.x, q.y + 1, 'up'); await wait(5);
+        runScript(() => talkTo(monkey));
+        await mash(() => topScreen() instanceof ActionMenu, 300);
+        await winIt();
+        if (r < 3) await mash(idle, 60); else await noNick();
+        if (r === 2 && (G.flags.titan_monkey || G.party.some(p2 => p2.sp === 'monkey'))) seenAt.push('joined too early');
+      }
+      ok('The monkey swings to a new tree after each win and joins after the fourth', new Set(seenAt).size === 4 && G.flags.titan_monkey === true && G.party.some(q => q.sp === 'monkey' && q.lv === 50));
+      const lake = MAPS.lake; let spot = null;
+      for (let y = 1; y < lake.rows.length - 1 && !spot; y++) for (let x = 1; x < lake.rows[y].length - 1 && !spot; x++) if (tileAt(lake, x, y) === '~' && isWalkable(lake, x, y + 1) && !npcAt(lake, x, y + 1)) spot = { x, y: y + 1 };
+      for (const n of lake.npcs) if (n.sight) G.flags[n.id] = true;
+      G.flags.whale_casts = 2;
+      enterMap('lake', spot.x, spot.y, 'up'); await wait(5);
+      await key('Enter'); await wait(4);
+      const f = topScreen();
+      if (f instanceof FishingScreen) { f.biteAt = 30; for (let i = 0; i < 60 && f.phase !== 'bite'; i++) await wait(2); f.zone = clamp(Math.round(f.marker()) - 14, 0, FISH_BAR.w - FISH_BAR.zone); await key('Enter'); }
+      await mash(() => topScreen() instanceof ActionMenu, 300);
+      const WB = stack.find(q => q instanceof BattleScreen), we = WB && WB.enemy;
+      const big = !!we && we.sp === 'whale' && we.lv === 60;
+      await winIt(); await noNick();
+      ok('Fishing at Splash Lake hooks the Lv 60 whale, and beating it makes it join you', big && G.party.some(q => q.sp === 'whale' && q.lv === 60) && G.flags.titan_whale === true);
+      G.flags = flags0; G.party = keepParty; G.pen = keepPen; G.bag = keepBag; G.coins = coins0; Object.assign(G.stats, stats0); enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5); }
     enterMap('peak', gx('peak', 19), gy('peak', 3), 'up');
     runScript(() => talkTo(champ));
     await mash(() => topScreen() instanceof ActionMenu, 300);
