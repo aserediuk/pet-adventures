@@ -74,7 +74,7 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 | Lettuce | rabbits, turtles, ducks |
 Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag marks the wild pet's favorites with a red ♥.
 
-**Winter holidays (December 1st to January 1st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December.
+**Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December.
 
 **Christmas Day.** Play on December 25th and you're given one random baby pet (never a grown-up form), once each year.
 

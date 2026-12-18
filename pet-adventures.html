@@ -4386,7 +4386,7 @@ const ITEMS = {
   carrot:  { name: 'Carrot',      pl: 'Carrots',     price: 20, treat: true, flavor: 'A crunchy carrot.' },
   apple:   { name: 'Apple',       pl: 'Apples',      price: 20, treat: true, flavor: 'A juicy apple.' },
   lettuce: { name: 'Lettuce',     pl: 'Lettuce',     price: 20, treat: true, flavor: 'Fresh leafy greens.' },
-  cranberry: { name: 'Cranberries', pl: 'Cranberries', price: 20, treat: true, event: true, flavor: 'Tart red winter berries.', desc: 'Tart red winter berries. Loved by reindeer. Found in chests from December 1st to January 1st only!' },
+  cranberry: { name: 'Cranberries', pl: 'Cranberries', price: 20, treat: true, event: true, flavor: 'Tart red winter berries.', desc: 'Tart red winter berries. Loved by reindeer. Found in chests from December 1st to December 31st only!' },
   rod:     { name: 'Fishing Rod', pl: 'Fishing Rods', price: 350, rod: true, desc: 'Cast it into water to catch fish. It never runs out.' },
   bandage: { name: 'Bandage',     pl: 'Bandages',    price: 150, heal: 20, desc: 'Heals a pet by 20 HP.' },
   big:     { name: 'Big Bandage', pl: 'Big Bandages', price: 500, heal: 9999, desc: 'Heals a pet all the way.' },
@@ -4395,7 +4395,7 @@ const ITEM_ORDER = ['bone', 'fish', 'seeds', 'bugs', 'carrot', 'apple', 'lettuce
 const TREAT_KEYS = ITEM_ORDER.filter(k => ITEMS[k].treat && !ITEMS[k].event);   // the everyday treats (Cranberries are only around in the holidays)
 // The Bag lists event items only while the event is on (or while you still have some).
 function bagKeys() { return ITEM_ORDER.filter(k => !ITEMS[k].event || eventOn() || (G && G.bag[k] > 0)); }
-const SANTA = { name: 'Santa Hat', price: 500, desc: 'A cosy holiday hat your pets can wear. Only sold December 1st to January 1st. Yours forever!' };
+const SANTA = { name: 'Santa Hat', price: 500, desc: 'A cosy holiday hat your pets can wear. Only sold December 1st to December 31st. Yours forever!' };
 // What each kind of pet really likes to eat. Wild pets usually refuse anything else. Fish take no treats at all: they are caught with the Fishing Rod.
 const TREAT_LIKES = {
   Dog: ['bone'], Cat: ['fish'], Hamster: ['seeds'], Gerbil: ['seeds'], Lizard: ['bugs'], Parrot: ['apple', 'seeds'],
@@ -4411,10 +4411,10 @@ for (const k of TREAT_KEYS) {
   const list = fans.length > 1 ? fans.slice(0, -1).join(', ') + ' and ' + fans[fans.length - 1] : fans[0];
   ITEMS[k].desc = ITEMS[k].flavor + ' Loved by ' + list + '.';
 }
-// ---- Winter holiday event (user's design): from December 1st to January 1st the Pet Shop sells the Santa Hat, chests hold Cranberries,
+// ---- Winter holiday event (user's design): from December 1st to December 31st the Pet Shop sells the Santa Hat, chests hold Cranberries,
 // and reindeer live on Frosty Peak (befriended with Cranberries). The hat and any reindeer you befriend are yours forever; Cranberries melt away when the event ends.
 let EVENT_FORCE = null;   // tests and previews: true / false overrides the calendar
-function eventOn(d = new Date()) { if (EVENT_FORCE !== null) return EVENT_FORCE; const m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() === 1); }
+function eventOn(d = new Date()) { if (EVENT_FORCE !== null) return EVENT_FORCE; return d.getMonth() === 11; }
 // Christmas Day (user's design): everyone who plays on December 25th gets one random baby pet, once a year.
 let XMAS_FORCE = null;
 function isChristmas(d = new Date()) { if (XMAS_FORCE !== null) return XMAS_FORCE; return d.getMonth() === 11 && d.getDate() === 25; }
@@ -5122,7 +5122,7 @@ MAPS.peak = {
     { id: 'kit', look: 'pip', name: 'Snow Scout Kit', x: 22, y: 6, dir: 'left', sight: 5,
       lines: ['The Champion is just ahead. Practice on me first!'], after: ['You might really beat her. Good luck!'], trainer: { team: [['hopscotch', 19], ['rocky', 20]] } },
     { id: 'sam', look: 'milo', name: 'Snow Scout Sam', x: 21, y: 29, dir: 'left', lines: ['Brr! Snow bunnies blend right in up here. You can only spot them by their noses!'],
-      holiday: ['Happy holidays! Reindeer come to Frosty Peak every December. They only eat Cranberries, and you find those in treasure chests until January 1st!'] },
+      holiday: ['Happy holidays! Reindeer come to Frosty Peak every December. They only eat Cranberries, and you find those in treasure chests until December 31st!'] },
     { id: 'boss_peak', hp: 1.35, boss: 'hopscotch', look: 'explorer', name: 'Blizzard', x: 19, y: 18, dir: 'down', moveTo: { x: 17, y: 17, dir: 'down' }, music: 'boss',
       lines: ['Thump! Thump! A giant snow rabbit lands on the trail!', 'It is Blizzard, the boss of Frosty Peak. It will not budge until you beat it!'],
       after: ['Blizzard twitches its nose, hops aside and lets you by.'], trainer: { team: [['hopscotch', 20]] } },
@@ -7050,7 +7050,7 @@ async function shopScript() {
   const bg = topScreen();
   await say('Hi there! Welcome to the Pet Shop!', 'Shopkeeper Ben');
   await say('Looking for treats? I don\'t sell those. You find them in treasure chests, and the chests fill up again whenever you rest!', 'Shopkeeper Ben');
-  if (eventOn()) await say('Happy holidays! Until January 1st only, I have the Santa Hat for your pets. And look in the treasure chests: they\'re full of Cranberries!', 'Shopkeeper Ben');
+  if (eventOn()) await say('Happy holidays! Until December 31st only, I have the Santa Hat for your pets. And look in the treasure chests: they\'re full of Cranberries!', 'Shopkeeper Ben');
   let start = 0;
   for (;;) {
     const keys = shopKeys(), n = keys.length, it = k => k === 'santa' ? SANTA : ITEMS[k], owned = k => k === 'santa' ? !!G.flags.santa_hat : ITEMS[k].rod && G.bag[k];
@@ -7107,9 +7107,9 @@ class TitleScreen {
   tap() { inputQueue.push('ok'); }
 }
 // The holiday notice in the top right corner of the title screen (user's wording), only while the event is on.
-const HOLIDAY_LINES = ['Limited holiday event', 'December 1st to', 'January 1st'];
+const HOLIDAY_LINES = ['Limited holiday event', 'December 1st to', 'December 31st'];
 const NEWYEAR_LINES = ['Happy New Year!', 'Come back next year', 'for the next', 'holiday event!'];
-function titleBadgeLines() { return newYearOn() ? NEWYEAR_LINES : eventOn() ? HOLIDAY_LINES : null; }   // from January 1st the new-year wish takes the holiday notice's place
+function titleBadgeLines() { return newYearOn() ? NEWYEAR_LINES : eventOn() ? HOLIDAY_LINES : null; }   // the event ends with December; from January 1st the new-year wish takes the notice's place
 function drawHolidayBadge(t) {
   const lines = titleBadgeLines(); if (!lines) return;
   const ny = lines === NEWYEAR_LINES, w = Math.max(...lines.map(l => textW(l))) + 14, h = lines.length * 8 + 12, x = W - w - 4, y = 4;
@@ -8766,7 +8766,7 @@ function runSelfTest() {
   for (const k of TREAT_KEYS) if (!TYPES.some(t => TREAT_LIKES[t].includes(k))) trErr.push('nobody likes ' + k);
   for (const k in SPECIES) { const q = createPet(k, 8); q.hp = 1; for (const tk of TREAT_KEYS) if (likesTreat(q, tk) ? treatChance(q, tk) < catchChance(q) : treatChance(q, tk) >= catchChance(q) * 0.5) trErr.push(k + '/' + tk); }
   { const hErr = [], d = (y, m, dd) => new Date(y, m - 1, dd), f0 = EVENT_FORCE; EVENT_FORCE = null;
-    for (const [y, m, dd, on] of [[2026, 11, 30, false], [2026, 12, 1, true], [2026, 12, 25, true], [2026, 12, 31, true], [2027, 1, 1, true], [2027, 1, 2, false], [2027, 6, 15, false]]) if (eventOn(d(y, m, dd)) !== on) hErr.push(y + '-' + m + '-' + dd);
+    for (const [y, m, dd, on] of [[2026, 11, 30, false], [2026, 12, 1, true], [2026, 12, 25, true], [2026, 12, 31, true], [2027, 1, 1, false], [2027, 1, 2, false], [2027, 6, 15, false]]) if (eventOn(d(y, m, dd)) !== on) hErr.push(y + '-' + m + '-' + dd);
     EVENT_FORCE = f0;
     const fresh = newGame('mittens', 'A');
     if (fresh.bag.cranberry !== 0 || TREAT_KEYS.includes('cranberry')) hErr.push('a new game starts with Cranberries');
@@ -8788,7 +8788,7 @@ function runSelfTest() {
       for (let y = DISCO.y; y < DISCO.y + DISCO.h; y++) for (let x = DISCO.x; x < DISCO.x + DISCO.w; x++) if (!TILE_INFO[tileAt(MAPS.pawsville, x, y)].walk || TILE_INFO[tileAt(MAPS.pawsville, x, y)].grass || chestAt(MAPS.pawsville, x, y)) hErr.push('dance floor over ' + tileAt(MAPS.pawsville, x, y) + ' at ' + x + ',' + y); }
     if (!pk || !pk.event || met || !met2 || !keysOff || !hidden || shopOff || !shopKeys().includes('santa') || !bagKeys().includes('cranberry')) hErr.push('reindeer, Cranberries and the Santa Hat only in the holidays');
     EVENT_FORCE = f0; G = g0;
-    check('Holiday event: December 1st to January 1st only, with the Santa Hat (500 coins), Cranberries in chests and reindeer on Frosty Peak', !hErr.length, hErr.slice(0, 4).join('; '));
+    check('Holiday event: December 1st to December 31st only, with the Santa Hat (500 coins), Cranberries in chests and reindeer on Frosty Peak', !hErr.length, hErr.slice(0, 4).join('; '));
   }
   check(TREAT_KEYS.length + ' kinds of treats: every pet has a favorite and the wrong snack rarely works', !trErr.length, trErr.slice(0, 4).join('; '));
   check(Object.keys(SPECIES).length + ' pets, ' + TYPES.length + ' types, ' + Object.keys(MOVES).length + ' moves', Object.keys(SPECIES).length === 44, 'expected 44 pets');
@@ -9631,7 +9631,7 @@ async function runSmoke() {
       ok('A pet can wear the Santa Hat once you own it', hatAt > 0 && q.acc && q.acc.kind === 'santa');
       EVENT_FORCE = false; enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5);
       const cs2 = new CustomizeScreen(createPet('mittens', 5), () => {});
-      ok('After January 1st the Cranberries are gone, but the hat and the reindeer stay', G.bag.cranberry === 0 && G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && !shopKeys().includes('santa'));
+      ok('After December 31st the Cranberries are gone, but the hat and the reindeer stay', G.bag.cranberry === 0 && G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && !shopKeys().includes('santa'));
       G.flags.santa_hat = false; const cs3 = new CustomizeScreen(createPet('mittens', 5), () => {});
       ok('Without the hat, the dress-up screen does not offer it', !cs3.kinds.includes('santa'));
       EVENT_FORCE = false; bagMenu.last = 0;
