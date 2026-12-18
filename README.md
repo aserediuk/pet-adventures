@@ -57,7 +57,7 @@ Press **Space** to begin. A short intro from *When Pets Attack Studio Production
 
 Grown-up forms appear alongside the babies in the higher-level areas. Goldfish are caught by fishing in any water.
 
-**43 pets**: the Super Hamster and the Tiger, plus 16 babies that each grow up at Lv 10: Scout (a dark brown terrier pup), Mittens (cat), Alvin (hamster), Cookie (gerbil), Ziggy (lizard), Kiwi (parrot), Clover (rabbit), Nibbles (mouse), Noodle (ferret), Prickle (hedgehog), Shelly (turtle), Bubbles (goldfish), Ribbit (frog), Daisy (pony), Puddles (duckling) and Truffle (piglet). The blue-eyed Snake lives in Sunny Dunes, grows into an Anaconda at Lv 15, and has its own Snake type (strong against mice and frogs, weak against hedgehogs). The Fox lives on Frosty Peak, grows into a Snow Fox at Lv 15, and has its own Fox type (strong against rabbits and ducks, weak against dogs). Water pets hide in the reeds by the pond and the stream.
+**44 pets**: the Super Hamster and the Tiger, plus 16 babies that each grow up at Lv 10: Scout (a dark brown terrier pup), Mittens (cat), Alvin (hamster), Cookie (gerbil), Ziggy (lizard), Kiwi (parrot), Clover (rabbit), Nibbles (mouse), Noodle (ferret), Prickle (hedgehog), Shelly (turtle), Bubbles (goldfish), Ribbit (frog), Daisy (pony), Puddles (duckling) and Truffle (piglet). The blue-eyed Snake lives in Sunny Dunes, grows into an Anaconda at Lv 15, and has its own Snake type (strong against mice and frogs, weak against hedgehogs). The Fox lives on Frosty Peak, grows into a Snow Fox at Lv 15, and has its own Fox type (strong against rabbits and ducks, weak against dogs). Water pets hide in the reeds by the pond and the stream.
 
 **Names and dress-up:** when you start a new game you choose to be a boy or a girl, type your name and make your hero your own: hair, skin, hoodie colour and an extra (a cap, beanie, sun hat, glasses, scarf, crown or cape, in six colours). Change any of it, your name included, at any time in Menu, Customize. Give pets nicknames, and dress them up with a bow, top hat, crown, flower or party hat in 6 colors (Menu, Pets, pick a pet).
 
@@ -73,6 +73,14 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 | Apple | parrots, ponies, pigs |
 | Lettuce | rabbits, turtles, ducks |
 Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag marks the wild pet's favorites with a red ♥.
+
+**Winter holidays (December 1st to January 1st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December.
+
+**Christmas Day.** Play on December 25th and you're given one random baby pet (never a grown-up form), once each year.
+
+**New Year.** From January 1st to 5th the title screen wishes you a happy new year and invites you back for the next holiday event.
+
+**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. They're fast, and Boogie Bob is the fastest. You need at least 50 coins to dance.
 
 **After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
 
