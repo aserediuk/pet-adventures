@@ -84,7 +84,7 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 
 **New Year.** From January 1st to 5th the title screen wishes you a happy new year and invites you back for the next holiday event.
 
-**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 3 moves a second, so beat 180 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
+**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 4.5 moves a second, so beat 270 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
 **After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
 

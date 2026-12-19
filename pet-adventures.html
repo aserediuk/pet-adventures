@@ -4791,9 +4791,9 @@ const MAPS = {
         'He fetched... one sunflower seed. Then he ate it. Then he took a nap.',
         'Honestly? Best day of my life.'] },
       // The Disco (user's design): three dancers on the dance floor challenge you to a one-minute dance-off.
-      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 3, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
-      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 3, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
-      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 3, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
+      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 4.5, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
+      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 4.5, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
+      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 4.5, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
       { id: 'lily', look: 'lily', name: 'Lily', x: 20, y: 9, dir: 'down', lines: [
         'My parrot Sunny is gone! Yesterday a man in a white coat ran past with a big net...',
         'He was heading north, toward the woods. Please, if you see Sunny, help her!'],
@@ -6560,7 +6560,7 @@ async function christmasGift() {
   else { G.pen.push(pet); await say('Your party is full, so ' + petName(pet) + ' went to rest in the Pet Pen at the Clinic.'); }
   saveGame();
 }
-// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. Every dancer scores 3 moves a second (user's number).
+// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. Every dancer scores 4.5 moves a second (user's number).
 const DANCE = { secs: 60, count: 3, stake: 50 };
 class DanceOffScreen {
   constructor(npc, resolve) { this.opaque = true; this.npc = npc; this.resolve = resolve; this.t = 0; this.me = 0; this.them = 0; this.meHop = 0; this.themHop = 0; }
@@ -6570,9 +6570,8 @@ class DanceOffScreen {
   update() {
     this.t++; if (this.meHop) this.meHop--; if (this.themHop) this.themHop--;
     if (this.t === DANCE.count * 60) sfx('confirm');
-    if (this.on) {
-      this.them += this.npc.dancer / 60;   // exactly `dancer` moves every second (3, the user's number)   // the score counts every move, but the dancer's jumps follow the beat
-    }
+    const ran = clamp(this.t - DANCE.count * 60, 0, DANCE.secs * 60);   // frames of dancing so far
+    this.them = Math.round(this.npc.dancer * ran * 1e6 / 60) / 1e6;     // exactly `dancer` moves every second (4.5, the user's number), from the clock, so the minute ends on exactly 270
     if (this.t >= (DANCE.count + DANCE.secs) * 60 + 30) { pop(this); this.resolve({ me: this.me, them: Math.floor(this.them) }); }
   }
   draw() {
@@ -9146,7 +9145,9 @@ function runSelfTest() {
       if (!freeOff || !blocked || !reach || near) hErr.push('the Christmas tree: only in December, blocks its tile, blocks no path, overlaps nobody'); }
     { const f0 = frame; let jumps = 0, was = 0; for (frame = 0; frame < 600; frame++) { const h = discoHop(); if (h > 0 && !was) jumps++; was = h; } frame = f0;   // 10 seconds without the music playing
       if (Math.abs(jumps - Math.round(10 * SONGS.disco.bpm / 60)) > 1) hErr.push('the dancers jump ' + jumps + ' times in 10 s, not on the beat'); }
-    { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); if (ds.length !== 3 || ds.some(n => n.dancer !== 3) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
+    { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); let fin = null; { const sc = new DanceOffScreen(ds[0], r => { fin = r; }); stack.push(sc); for (let i = 0; i < (DANCE.count + DANCE.secs) * 60 + 40; i++) sc.update([]); pop(sc); }
+      if (!fin || fin.them !== 270 || fin.me !== 0) hErr.push('a dancer should finish on exactly 270, got ' + (fin && fin.them));
+      if (ds.length !== 3 || ds.some(n => n.dancer !== 4.5) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
       for (const n of ds) { const q = npcPos(n); if (q.x < DISCO.x || q.y < DISCO.y || q.x >= DISCO.x + DISCO.w || q.y >= DISCO.y + DISCO.h) hErr.push(n.id + ' is not on the dance floor'); }
       for (let y = DISCO.y; y < DISCO.y + DISCO.h; y++) for (let x = DISCO.x; x < DISCO.x + DISCO.w; x++) if (!TILE_INFO[tileAt(MAPS.pawsville, x, y)].walk || TILE_INFO[tileAt(MAPS.pawsville, x, y)].grass || chestAt(MAPS.pawsville, x, y)) hErr.push('dance floor over ' + tileAt(MAPS.pawsville, x, y) + ' at ' + x + ',' + y); }
     if (!pk || !pk.event || met || !met2 || !keysOff || !hidden || shopOff || !hatKeys().includes('santa') || !bagKeys().includes('cranberry')) hErr.push('reindeer, Cranberries and the Santa Hat only in the holidays');
