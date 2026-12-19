@@ -3814,7 +3814,7 @@ function compileSong(name) {
 const MUS = { players: [], cur: null, want: null, timer: null, musicOn: true };
 function newPlayer(name, start) {
   const song = compileSong(name);
-  return { name, song, formIdx: 0, step: 0, next: start, done: false, stopAt: undefined, gain: null, log: [] };
+  return { name, song, formIdx: 0, step: 0, next: start, t0: start, done: false, stopAt: undefined, gain: null, log: [] };
 }
 function advancePlayer(pl) {
   const part = pl.song.parts[pl.song.form[pl.formIdx]];
@@ -6526,7 +6526,7 @@ class DanceOffScreen {
     if (this.t === DANCE.count * 60) sfx('confirm');
     if (this.on) {
       if (this.t % 60 === 0) this.pace = 0.85 + Math.random() * 0.3;   // the dancer speeds up and slows down a little each second
-      const before = Math.floor(this.them); this.them += this.npc.dancer * this.pace / 60; if (Math.floor(this.them) > before) this.themHop = 6;
+      this.them += this.npc.dancer * this.pace / 60;   // the score counts every move, but the dancer's jumps follow the beat
     }
     if (this.t >= (DANCE.count + DANCE.secs) * 60 + 30) { pop(this); this.resolve({ me: this.me, them: Math.floor(this.them) }); }
   }
@@ -6539,8 +6539,9 @@ class DanceOffScreen {
     ctx.fillStyle = '#e3eefc'; ctx.beginPath(); ctx.arc(W / 2, 20, 11, 0, Math.PI * 2); ctx.fill();   // the mirror ball
     ctx.fillStyle = '#a88faa'; for (let k = 0; k < 6; k++) ctx.fillRect(W / 2 - 9 + (k % 3) * 7, 13 + Math.floor(k / 3) * 7, 4, 4);
     ctx.fillStyle = '#e3eefc'; ctx.fillRect(W / 2, 0, 1, 9);
-    const dance = (look, x, hop, n) => drawPerson(look, ['down', 'left', 'down', 'right'][Math.floor(n / 2) % 4], hop ? 1 : 0, x, 100 - (hop ? 6 : 0), 3);
-    dance('player', 96, this.meHop, this.me); dance(this.npc.look, 288, this.themHop, Math.floor(this.them));
+    const dance = (look, x, hop, n) => drawPerson(look, ['down', 'left', 'down', 'right'][Math.floor(n / 2) % 4], hop ? 1 : 0, x, 100 - hop, 3);
+    const beatN = Math.floor(this.t / 60 * SONGS.disco.bpm / 60), jump = this.on || this.t < DANCE.count * 60 ? discoHop() * 1.2 : 0;
+    dance('player', 96, this.meHop, this.me); dance(this.npc.look, 288, Math.round(jump), beatN);
     box(20, 6, 150, 34); drawTextC(G.name, 95, 12, COL.ink); drawTextC(String(this.me), 95, 24, '#e8493f');
     box(262, 6, 150, 34); drawTextC(this.npc.name, 337, 12, COL.ink); drawTextC(String(Math.floor(this.them)), 337, 24, '#4274cc');
     const t = this.t, c = DANCE.count * 60;
@@ -6788,6 +6789,14 @@ function drawCage(tx, ty, X, Y) {
   ctx.drawImage(SPR_CAGE_BARS, X, Y);
 }
 const GROUND_ONLY = { '.': 1, 'f': 1, '=': 1, '_': 1, '*': 1, 'm': 1, 'w': 1, 'b': 1, 'L': 1, 'P': 1, 'T': 1, 'J': 1, 'Y': 1, 'R': 1, 'B': 1, 'K': 1, 'H': 1, 'W': 1, 'D': 1, 'r': 1, 'q': 1, 'c': 1, '|': 1, 'M': 1 };   // fully painted into the ground picture
+// Where we are in the disco song's beat, 0..1 (quarter notes at its tempo). It follows the music clock while the disco song plays,
+// and the game clock otherwise (sound off), so the dancers always bounce at the song's tempo rather than as fast as they can.
+function discoBeat() {
+  const bps = SONGS.disco.bpm / 60, pl = MUS.cur;
+  const t = pl && pl.name === 'disco' && Snd.ac && Snd.ac.currentTime >= pl.t0 ? Snd.ac.currentTime - pl.t0 : frame / 60;
+  return (t * bps) % 1;
+}
+function discoHop() { const b = discoBeat(); return b < 0.35 ? Math.round(Math.sin(b / 0.35 * Math.PI) * 5) : 0; }   // a quick jump on each beat, then a rest
 const DISCO_COLS = ['#f0689a', '#ffd94a', '#4bcbe2', '#8f5cd6', '#5cad4d', '#ffae48'];
 function drawDiscoFloor(X, Y, w, h) {
   const beat = Math.floor(frame / 20);
@@ -6835,7 +6844,7 @@ function drawWorld() {
   for (const n of m.npcs) { const q = npcPos(n); things.push({ y: q.y, cx: q.x * TS - cx, cy: q.y * TS - cy, draw: () => {
     const d = world.npcDir[n.id] || q.dir;
     if (n.boss) { drawShadow(q.x * TS - cx + 8, q.y * TS - cy + 14, 24, 7); ctx.drawImage(PET_SPR[n.boss], q.x * TS - cx - 8, q.y * TS - cy - 17 + (Math.floor(frame / 32) % 2)); }   // a boss is a pet twice the usual size
-    else drawChar(n.look, d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy);
+    else drawChar(n.look, n.dancer ? ['down', 'left', 'down', 'right'][Math.floor(frame / 60 * SONGS.disco.bpm / 60) % 4] : d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy - (n.dancer ? discoHop() : 0));   // disco dancers jump on the beat
     if (n.trainer && !G.flags[n.id] && Math.floor(frame / 30) % 2 === 0) drawText('!', q.x * TS - cx + 6, q.y * TS - cy - 21, COL.red, 1, COL.paper);
     const task = QUEST_BY_GIVER[n.id];
     if (task && (questState(task) === 'new' || questReady(task))) drawText(questReady(task) ? '!' : '?', q.x * TS - cx + 6, q.y * TS - cy - 21 - (Math.floor(frame / 20) % 2), questReady(task) ? '#3cc85a' : '#ffd84a', 1, COL.border);
@@ -9038,6 +9047,8 @@ function runSelfTest() {
     { const e0 = EVENT_FORCE, n0 = NEWYEAR_FORCE; EVENT_FORCE = true; NEWYEAR_FORCE = true; const a = titleBadgeLines(); NEWYEAR_FORCE = false; const b = titleBadgeLines(); EVENT_FORCE = false; const c = titleBadgeLines(); EVENT_FORCE = e0; NEWYEAR_FORCE = n0;
       if (a !== NEWYEAR_LINES || b !== HOLIDAY_LINES || c !== null) hErr.push('title notice'); }
     if (giftChoices().length < 15 || giftChoices().some(k => !SPECIES[k].evo || SPECIES[k].titan || SPECIES[k].machineOnly) || giftChoices().includes('rocky') || !giftChoices().includes('buddy')) hErr.push('the Christmas pet must be a baby');
+    { const f0 = frame; let jumps = 0, was = 0; for (frame = 0; frame < 600; frame++) { const h = discoHop(); if (h > 0 && !was) jumps++; was = h; } frame = f0;   // 10 seconds without the music playing
+      if (Math.abs(jumps - Math.round(10 * SONGS.disco.bpm / 60)) > 1) hErr.push('the dancers jump ' + jumps + ' times in 10 s, not on the beat'); }
     { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); if (ds.length !== 3 || ds.some(n => n.dancer < 7) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
       for (const n of ds) { const q = npcPos(n); if (q.x < DISCO.x || q.y < DISCO.y || q.x >= DISCO.x + DISCO.w || q.y >= DISCO.y + DISCO.h) hErr.push(n.id + ' is not on the dance floor'); }
       for (let y = DISCO.y; y < DISCO.y + DISCO.h; y++) for (let x = DISCO.x; x < DISCO.x + DISCO.w; x++) if (!TILE_INFO[tileAt(MAPS.pawsville, x, y)].walk || TILE_INFO[tileAt(MAPS.pawsville, x, y)].grass || chestAt(MAPS.pawsville, x, y)) hErr.push('dance floor over ' + tileAt(MAPS.pawsville, x, y) + ' at ' + x + ',' + y); }
