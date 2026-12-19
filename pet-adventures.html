@@ -1143,14 +1143,20 @@ for (const [id, animal, s, adult, pal] of NEW_PETS) {
 }
 const PET_SPR = {};
 // ---- Pet accessories (Customize): drawn on top of the head, in a colour the player picks ----
-const ACC_ORDER = ['none', 'bow', 'tophat', 'crown', 'flower', 'partyhat', 'santa'];   // the Santa Hat only shows up once you own it
-const ACC_NAMES = { none: 'Nothing', bow: 'Bow', tophat: 'Top Hat', crown: 'Crown', flower: 'Flower', partyhat: 'Party Hat', santa: 'Santa Hat' };
+const ACC_ORDER = ['none', 'bow', 'tophat', 'crown', 'flower', 'partyhat', 'beanie', 'cap', 'cowboy', 'chef', 'pirate', 'wizard', 'santa'];   // hats from the shop only show up once you own them
+const ACC_NAMES = { none: 'Nothing', bow: 'Bow', tophat: 'Top Hat', crown: 'Crown', flower: 'Flower', partyhat: 'Party Hat', beanie: 'Beanie', cap: 'Cap', cowboy: 'Cowboy Hat', chef: 'Chef Hat', pirate: 'Pirate Hat', wizard: 'Wizard Hat', santa: 'Santa Hat' };
 const ACC_COLORS = [['Red', '#e8483c'], ['Pink', '#f28fb8'], ['Blue', '#3a86e0'], ['Green', '#3fae66'], ['Yellow', '#f5c842'], ['Purple', '#9b6ad8']];
 const ACC_ART = {
   bow:      ['.oo....oo.', 'o11o..o11o', 'o111oo111o', 'o11122111o', 'o111oo111o', 'o11o..o11o', '.oo....oo.'],
   tophat:   ['..oooooo..', '..okkkko..', '..okkkko..', '..okkkko..', '..o1111o..', 'oooooooooo', 'okkkkkkkko', 'oooooooooo'],
   crown:    ['y...yy...y', 'yy.yyyy.yy', 'yyyyyyyyyy', 'yy1yyyy1yy', 'yyyyyyyyyy', 'oooooooooo'],
   flower:   ['...11...', '..1111..', '.11yy11.', '11yyyy11', '11yyyy11', '.11yy11.', '..1111..', '...11...'],
+  beanie:   ['...ww...', '..owwo..', '.o1111o.', 'o111111o', 'o1k11k1o', 'okkkkkko', 'oooooooo'],
+  cap:      ['..oooo....', '.o1111o...', 'o11ww11o..', 'o111111ooo', 'oooooo111o', '.....oooo.'],
+  cowboy:   ['...oooo...', '..o1kk1o..', '..o1111o..', '..okkkko..', 'oo111111oo', 'o11111111o', '.oooooooo.'],
+  chef:     ['.oo.oo..', 'owwowwo.', 'owwwwwwo', 'owwwwwwo', '.owwwwo.', '.o1111o.', '.oooooo.'],
+  pirate:   ['...oooo...', '..okkkko..', '.okkwwkko.', 'okkkwwkkko', 'okkkkkkkko', 'o11111111o', 'oooooooooo'],
+  wizard:   ['....oo....', '...o1o....', '...o11o...', '..o1y1o...', '..o111o...', '.o11y11o..', '.o11111o..', 'oooooooooo', 'oyyyyyyyyo', 'oooooooooo'],
   santa:    ['......oww.', '.....orwwo', '....orrro.', '...orrrro.', '..orrrrrro', 'owwwwwwwwo', 'owwwwwwwwo', '.oooooooo.'],   // always red and white
   partyhat: ['...ww...', '...oo...', '..o11o..', '..oy1o..', '.o1y11o.', '.o11y1o.', 'o111y11o', 'o1111y1o', 'oooooooo'],
 };
@@ -2703,6 +2709,23 @@ function buildLight() {
   { const g = GLOW.getContext('2d');
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const d = Math.sqrt(Math.pow(x - 32, 2) + Math.pow(y - 32, 2)) / 32; if (d < 1 && BAYER[(y & 3) * 4 + (x & 3)] / 16 < (1 - d) * 1.2) { g.fillStyle = 'rgba(255,217,74,0.16)'; g.fillRect(x, y, 1, 1); } } }
 }
+// December weather (user's design): every seven minutes of play a snowfall drifts across the screen for a minute, and Frosty Peak
+// has a snowstorm all month. The rest of the year nothing changes (Frosty Peak keeps its usual light snow).
+const SNOW_EVERY = 7 * 60 * 60, SNOW_FOR = 60 * 60, SNOW_FADE = 5 * 60;   // in frames (60 a second)
+function snowAmount(t = frame) {
+  if (!eventOn() || t < SNOW_EVERY) return 0;
+  const p = t % SNOW_EVERY;
+  return p >= SNOW_FOR ? 0 : clamp(Math.min(p, SNOW_FOR - p) / SNOW_FADE, 0, 1);   // eases in and out
+}
+function drawFlakes(n, t, wind, fall, big, edge = '#a9c3e8') {
+  for (let k = 0; k < n; k++) {
+    const x = Math.round(((hash2(k, 7, 47) * W + Math.sin(t / 40 + k) * 8 + t * wind * (0.7 + hash2(k, 10, 50) * 0.6)) % W + W) % W), y = Math.round((hash2(k, 8, 48) * H + t * fall * (0.6 + hash2(k, 9, 49) * 0.8)) % (H - 10));
+    const s = big ? (k % 3 === 0 ? 3 : 2) : (k % 4 === 0 ? 3 : 2);
+    if (wind > 1) { ctx.fillStyle = 'rgba(188,210,239,0.55)'; ctx.fillRect(x - 5, y + 1, 5, 1); }   // streaks in the wind
+    ctx.fillStyle = edge; ctx.fillRect(x + 1, y + 1, s, s);                                      // a soft blue edge, so flakes show against snow too
+    ctx.fillStyle = k % 4 ? '#ffffff' : '#e3eefc'; ctx.fillRect(x, y, s, s);
+  }
+}
 // Drawn over the map and everything standing on it. (cx, cy) is the camera, so world-anchored effects stay put.
 function drawMood(m, cx, cy) {
   const M = MOOD[mapKey(m)] || MOOD.pawsville, t = frame;
@@ -2724,10 +2747,24 @@ function drawMood(m, cx, cy) {
     const x = Math.round(((hash2(k, 3, 43) * (W + 40) + t * (0.35 + hash2(k, 4, 44) * 0.3)) % (W + 40)) - 20), y = Math.round(((hash2(k, 5, 45) * H + t * (0.18 + hash2(k, 6, 46) * 0.14) + Math.sin(t / 22 + k) * 5) % (H - 10)));
     ctx.fillStyle = k % 3 ? '#ffb3a8' : '#ffffff'; ctx.fillRect(x, y, 2, 1); ctx.fillStyle = k % 3 ? '#f0689a' : '#ffd5dc'; ctx.fillRect(x + (Math.floor(t / 12 + k) % 2), y + 1, 1, 1);
   }
-  if (M.snow) for (let k = 0; k < M.snow; k++) {
+  const storm = mapKey(m) === 'peak' && eventOn();
+  if (storm) {   // December on Frosty Peak: a snowstorm, with gusts that whiten the air
+    const gust = 0.5 + 0.5 * Math.sin(t / 150) * Math.sin(t / 47);
+    ctx.fillStyle = 'rgba(120,140,175,' + (0.2 + gust * 0.08).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);   // a dark, overcast sky
+    for (let k = 0; k < 4; k++) {   // gusts of blowing snow: pale bands that sweep across the screen
+      const bx = Math.round(((k * 211 + t * (2.2 + k * 0.6)) % (W + 320)) - 300), by = 20 + k * 52 + Math.round(Math.sin(t / 50 + k) * 8);
+      for (let r = -11; r <= 11; r++) {   // a soft, tapered streak: widest and brightest in the middle, fading at the ends and edges
+        const u = r / 11, len = Math.round(300 * Math.sqrt(1 - u * u)), a = (0.1 + gust * 0.14) * (1 - Math.abs(u));
+        ctx.fillStyle = 'rgba(240,246,255,' + a.toFixed(3) + ')'; ctx.fillRect(bx + Math.round((300 - len) / 2) + r * 3, by + r, len, 1);
+      }
+    }
+    drawFlakes(280, t, 2.2 + gust * 2, 1.3, true, '#7f9cc6');
+  } else if (M.snow) for (let k = 0; k < M.snow; k++) {
     const x = Math.round(((hash2(k, 7, 47) * W + Math.sin(t / 40 + k) * 8 + t * 0.12) % W + W) % W), y = Math.round((hash2(k, 8, 48) * H + t * (0.35 + hash2(k, 9, 49) * 0.4)) % (H - 10));
     ctx.fillStyle = k % 4 ? '#ffffff' : '#e3eefc'; ctx.fillRect(x, y, k % 5 === 0 ? 2 : 1, k % 5 === 0 ? 2 : 1);
   }
+  const fall = m.lab || M.snow ? 0 : snowAmount(t);   // the passing December snowfall (not indoors, and the peak has its own)
+  if (fall > 0) drawFlakes(Math.round(110 * fall), t, 0.3, 0.55, false);
   if (M.vig) { ctx.globalAlpha = M.vig; ctx.drawImage(VIGNETTE, 0, 0); ctx.globalAlpha = 1; }
 }
 // ---- interiors: wood floor, rug, shelves, plants, warm lamp glow ----
@@ -4575,6 +4612,11 @@ const ITEM_ORDER = ['bone', 'fish', 'seeds', 'bugs', 'carrot', 'apple', 'lettuce
 const TREAT_KEYS = ITEM_ORDER.filter(k => ITEMS[k].treat && !ITEMS[k].event);   // the everyday treats (Cranberries are only around in the holidays)
 // The Bag lists event items only while the event is on (or while you still have some).
 function bagKeys() { return ITEM_ORDER.filter(k => !ITEMS[k].event || eventOn() || (G && G.bag[k] > 0)); }
+// Hats for pets, sold at the Pet Shop (user: at least 50 coins, at most 200). Buy one once and every pet can wear it, in any colour.
+const HAT_SHOP = { beanie: 50, cap: 75, cowboy: 100, chef: 125, pirate: 150, wizard: 200 };
+function hatOwned(k) { return k === 'santa' ? !!G.flags.santa_hat : !!G.flags['hat_' + k]; }
+function hatKeys() { return Object.keys(HAT_SHOP).concat(eventOn() ? ['santa'] : []); }
+function hatPrice(k) { return k === 'santa' ? SANTA.price : HAT_SHOP[k]; }
 const SANTA = { name: 'Santa Hat', price: 500, desc: 'A cosy holiday hat your pets can wear. Only sold December 1st to December 31st. Yours forever!' };
 // What each kind of pet really likes to eat. Wild pets usually refuse anything else. Fish take no treats at all: they are caught with the Fishing Rod.
 const TREAT_LIKES = {
@@ -4749,9 +4791,9 @@ const MAPS = {
         'He fetched... one sunflower seed. Then he ate it. Then he took a nap.',
         'Honestly? Best day of my life.'] },
       // The Disco (user's design): three dancers on the dance floor challenge you to a one-minute dance-off.
-      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 7.2, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
-      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 8.2, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
-      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 9.2, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
+      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 3, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
+      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 3, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
+      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 3, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
       { id: 'lily', look: 'lily', name: 'Lily', x: 20, y: 9, dir: 'down', lines: [
         'My parrot Sunny is gone! Yesterday a man in a white coat ran past with a big net...',
         'He was heading north, toward the woods. Please, if you see Sunny, help her!'],
@@ -5347,7 +5389,7 @@ function chestAt(map, x, y) { return map.chests.find(c => c.x === x && c.y === y
 function isWalkable(map, x, y) {
   const info = TILE_INFO[tileAt(map, x, y)];
   if (!info || !info.walk) return false;
-  if (npcAt(map, x, y) || chestAt(map, x, y) || questObjAt(map, x, y) || puzzleObjAt(map, x, y)) return false;
+  if (npcAt(map, x, y) || chestAt(map, x, y) || questObjAt(map, x, y) || puzzleObjAt(map, x, y) || xmasTreeAt(map, x, y)) return false;
   return true;
 }
 function nearWater(map, x, y) {
@@ -5361,22 +5403,24 @@ function wildTable(map, x, y) {
   if (map.pond && nearWater(map, x, y)) return map.pond;     // water pets live in the reeds
   return map.wild;
 }
-// After Dr. Gizmo is beaten, wild pets everywhere are much stronger (so teams can train toward the Titans and Lv 100), and they are met grown up.
-const POST_WILD = { pawsville: 24, farm: 26, meadow: 26, woods: 26, canyon: 27, marsh: 28, peak: 28, dunes: 32, jungle: 34, lake: 44 };
-function postBonus(map) { return G && G.flags && G.flags.gizmo ? (map.post || 0) : 0; }
-function wildPet(e, bonus) {
-  const lv = rint(e.min, e.max) + bonus; let sp = e.sp;
-  if (bonus) while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo;
+// After Dr. Gizmo is beaten, wild pets everywhere are Lv 30 to 45 and met grown up (user's numbers), so teams can train toward the Titans and Lv 100.
+// Fish stay at Lv 30 at most, so fishing is not a free way to a strong pet (user's rule). Holiday pets keep their own level.
+const POST_LV = { min: 30, max: 45 }, POST_FISH = { min: 25, max: 30 };
+function postGame() { return !!(G && G.flags && G.flags.gizmo); }
+function wildPet(e, post) {
+  const fish = SPECIES[e.sp].type === 'Fish', r = !post || e.event ? e : fish ? POST_FISH : POST_LV;
+  const lv = rint(r.min, r.max); let sp = e.sp;
+  if (post && !e.event) while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo;
   return createPet(sp, lv);
 }
-function rollWild(map, x, y) { return rollWildTable(wildTable(map, x, y), postBonus(map)); }
-function rollWildTable(table, bonus = 0) {
+function rollWild(map, x, y) { return rollWildTable(wildTable(map, x, y), postGame()); }
+function rollWildTable(table, post = false) {
   const tab = (table || []).filter(e => SPECIES[e.sp].type !== 'Fish' && (!e.event || eventOn()));   // fish are caught by fishing; holiday pets only in the holidays
   if (!tab.length) return null;
   let total = 0; for (const e of tab) total += e.w;
   let r = Math.random() * total;
-  for (const e of tab) { r -= e.w; if (r <= 0) return wildPet(e, bonus); }
-  return wildPet(tab[tab.length - 1], bonus);
+  for (const e of tab) { r -= e.w; if (r <= 0) return wildPet(e, post); }
+  return wildPet(tab[tab.length - 1], post);
 }
 
 // ---------------------------------------------------------------------
@@ -5566,7 +5610,9 @@ function growMaps() {
   for (const q of QUESTS) if (q.x !== undefined) { const x = q.x, y = q.y; q.x = gx(q.map, x); q.y = gy(q.map, y); }
 }
 growMaps();
-for (const k in POST_WILD) MAPS[k].post = POST_WILD[k];
+// The town Christmas tree (user's design): stands in Pawsville from December 1st to December 31st, on one tile it blocks.
+const XMAS_TREE = { map: 'pawsville', x: gx('pawsville', 10), y: gy('pawsville', 12) };
+function xmasTreeAt(map, x, y) { return map === MAPS[XMAS_TREE.map] && x === XMAS_TREE.x && y === XMAS_TREE.y && eventOn(); }
 const DISCO = { map: 'pawsville', x: gx('pawsville', 10), y: gy('pawsville', 17), w: gx('pawsville', 17) - gx('pawsville', 10), h: gy('pawsville', 20) - gy('pawsville', 17) };   // the dance floor, drawn on the grass
 // ---- The Titans (user's design). Written coordinates, like everything else; `hp` multiplies the Titan's HP in its battle.
 // The monkey has four `spots`: beat it and it swings to the next tree, and only the fourth win makes it join. The whale has no place on a map: it is found by fishing at Splash Lake.
@@ -6465,7 +6511,7 @@ async function goFishing(fx, fy) {
   const tab = fishTable(world.map); let total = 0; for (const e of tab) total += e.w;
   let r = Math.random() * total, got = tab[tab.length - 1];
   for (const e of tab) { r -= e.w; if (r <= 0) { got = e; break; } }
-  const fish = wildPet(got, postBonus(world.map));
+  const fish = wildPet(got, postGame());
   fish.pending = [];
   sfx('catchOk');
   G.stats.caught++;
@@ -6514,10 +6560,10 @@ async function christmasGift() {
   else { G.pen.push(pet); await say('Your party is full, so ' + petName(pet) + ' went to rest in the Pet Pen at the Clinic.'); }
   saveGame();
 }
-// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. The dancers are fast on purpose (user: "make it hard").
+// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. Every dancer scores 3 moves a second (user's number).
 const DANCE = { secs: 60, count: 3, stake: 50 };
 class DanceOffScreen {
-  constructor(npc, resolve) { this.opaque = true; this.npc = npc; this.resolve = resolve; this.t = 0; this.me = 0; this.them = 0; this.meHop = 0; this.themHop = 0; this.pace = 1; }
+  constructor(npc, resolve) { this.opaque = true; this.npc = npc; this.resolve = resolve; this.t = 0; this.me = 0; this.them = 0; this.meHop = 0; this.themHop = 0; }
   get left() { return Math.max(0, DANCE.secs - Math.max(0, this.t - DANCE.count * 60) / 60); }
   get on() { return this.t >= DANCE.count * 60 && this.left > 0; }
   onEmote() { if (!this.on) return; this.me++; this.meHop = 6; if (this.me % 2) sfx('blip'); }
@@ -6525,8 +6571,7 @@ class DanceOffScreen {
     this.t++; if (this.meHop) this.meHop--; if (this.themHop) this.themHop--;
     if (this.t === DANCE.count * 60) sfx('confirm');
     if (this.on) {
-      if (this.t % 60 === 0) this.pace = 0.85 + Math.random() * 0.3;   // the dancer speeds up and slows down a little each second
-      this.them += this.npc.dancer * this.pace / 60;   // the score counts every move, but the dancer's jumps follow the beat
+      this.them += this.npc.dancer / 60;   // exactly `dancer` moves every second (3, the user's number)   // the score counts every move, but the dancer's jumps follow the beat
     }
     if (this.t >= (DANCE.count + DANCE.secs) * 60 + 30) { pop(this); this.resolve({ me: this.me, them: Math.floor(this.them) }); }
   }
@@ -6797,6 +6842,29 @@ function discoBeat() {
   return (t * bps) % 1;
 }
 function discoHop() { const b = discoBeat(); return b < 0.35 ? Math.round(Math.sin(b / 0.35 * Math.PI) * 5) : 0; }   // a quick jump on each beat, then a rest
+// The Christmas tree picture: three layers of branches, a trunk, a gold star and presents, 36 x 52, drawn once.
+let XMAS_TREE_SPR = null;
+function xmasTreeSprite() {
+  if (XMAS_TREE_SPR) return XMAS_TREE_SPR;
+  const w = 36, h = 52, c = makeCanvas(w, h), g = c.getContext('2d'), px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const layer = (top, bottom, half0, half1) => { for (let y = top; y <= bottom; y++) { const hw = Math.round(half0 + (half1 - half0) * (y - top) / (bottom - top)); for (let x = 18 - hw; x < 18 + hw; x++) px(x, y, x === 18 - hw || x === 17 + hw || y === bottom ? '#154356' : (x + y) % 7 === 0 ? '#5cad4d' : x < 18 - hw / 3 ? '#389055' : '#25725b'); } };
+  g.fillStyle = '#5e3132'; g.fillRect(15, 40, 6, 6); g.fillStyle = '#8f4c32'; g.fillRect(16, 40, 3, 6);   // trunk
+  layer(26, 41, 6, 15); layer(15, 31, 4, 12); layer(6, 21, 1, 9);
+  for (const [x, y, col] of [[13, 36, '#e8493f'], [24, 38, '#ffd94a'], [18, 33, '#4274cc'], [11, 27, '#ffd94a'], [22, 28, '#e8493f'], [16, 22, '#4274cc'], [20, 16, '#e8493f'], [15, 13, '#ffd94a']]) { g.fillStyle = '#3a2630'; g.fillRect(x, y + 1, 3, 2); g.fillStyle = col; g.fillRect(x, y, 2, 2); px(x, y, '#ffffff'); }   // baubles
+  g.fillStyle = '#ffd94a'; g.fillRect(17, 0, 2, 7); g.fillRect(15, 2, 6, 2); px(14, 3, '#ffd94a'); px(21, 3, '#ffd94a'); px(17, 1, '#fff29a');   // the star
+  for (const [x, wdt, col, rib] of [[4, 9, '#e8493f', '#ffd94a'], [24, 8, '#4274cc', '#ffffff'], [12, 6, '#8f5cd6', '#ffd94a']]) {   // presents
+    const y = 52 - (wdt > 7 ? 9 : 7); g.fillStyle = '#3a2630'; g.fillRect(x - 1, y - 1, wdt + 2, 52 - y + 1); g.fillStyle = col; g.fillRect(x, y, wdt, 52 - y); g.fillStyle = rib; g.fillRect(x + (wdt >> 1), y, 1, 52 - y); g.fillRect(x, y + 3, wdt, 1);
+  }
+  return (XMAS_TREE_SPR = c);
+}
+const TREE_LIGHTS = [[12, 30], [20, 31], [26, 34], [9, 38], [17, 38], [14, 24], [21, 23], [17, 17], [13, 19], [22, 12]];
+function drawXmasTree(X, Y) {   // (X, Y): the top-left of the tile it stands on
+  const x0 = X + 8 - 18, y0 = Y + 15 - 52;
+  drawShadow(X + 8, Y + 14, 30, 6);
+  ctx.drawImage(xmasTreeSprite(), x0, y0);
+  TREE_LIGHTS.forEach(([x, y], k) => { if ((Math.floor(frame / 24) + k) % 3) { ctx.fillStyle = ['#fff29a', '#ffb3a8', '#a9d4fb'][k % 3]; ctx.fillRect(x0 + x, y0 + y, 1, 1); } });   // twinkling lights
+  if (Math.floor(frame / 30) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + 18, y0 + 3, 1, 1); }
+}
 const DISCO_COLS = ['#f0689a', '#ffd94a', '#4bcbe2', '#8f5cd6', '#5cad4d', '#ffae48'];
 function drawDiscoFloor(X, Y, w, h) {
   const beat = Math.floor(frame / 20);
@@ -6855,6 +6923,7 @@ function drawWorld() {
     else { ctx.drawImage(EMOTE_SPR.star, X + 4, Y + 4 + bob); if (frame % 40 < 20) { ctx.fillStyle = '#fff'; ctx.fillRect(X + 2, Y + 3, 2, 2); ctx.fillRect(X + 12, Y + 10, 2, 2); } }
   } });
   for (const p of PUZZLES) if (MAPS[p.map] === m) for (const o of p.objs) things.push({ y: o.y, draw: () => drawPuzzleObj(p, o, o.x * TS - cx, o.y * TS - cy) });
+  if (m === MAPS[XMAS_TREE.map] && eventOn()) things.push({ y: XMAS_TREE.y, draw: () => drawXmasTree(XMAS_TREE.x * TS - cx, XMAS_TREE.y * TS - cy) });
   if (m.lab && !G.flags.gizmo && !puzDone('code')) { const gz = m.npcs.find(n => n.id === 'gizmo'); if (gz) things.push({ y: gz.y + 0.2, draw: () => {   // Dr. Gizmo's force field
     ctx.fillStyle = PALETTE[PI.water[0]];
     for (let k = 0; k < 44; k++) { const a = k / 44 * Math.PI * 2 + frame / 40; if ((k + Math.floor(frame / 6)) % 4 === 3) continue; ctx.fillRect(Math.round(gz.x * TS - cx + 8 + Math.cos(a) * 13), Math.round(gz.y * TS - cy + 2 + Math.sin(a) * 16), k % 2 ? 1 : 2, 1); }
@@ -7237,30 +7306,44 @@ PenScreen.prototype.tap = function (x, y) {
 };
 function openPen() { return new Promise(r => push(new PenScreen(r))); }
 const SHOP_ORDER = ITEM_ORDER.filter(k => !ITEMS[k].treat);   // treats are found in chests, not bought
-function shopKeys() { return eventOn() ? SHOP_ORDER.concat(['santa']) : SHOP_ORDER; }
+function shopKeys() { return SHOP_ORDER.concat(['hats']); }   // the last row opens the hat rack
+// The hat rack: buy a hat once, then any pet can wear it from Dress up.
+async function hatRack(bg) {
+  let start = 0;
+  for (;;) {
+    const keys = hatKeys(), n = keys.length;
+    const i = await choose(keys.map(k => ({ label: ACC_NAMES[k], right: hatOwned(k) ? 'Got it' : hatPrice(k) + 'c' })).concat([{ label: 'Back' }]), {
+      cancel: n, start, x: W - 160, y: 22, minW: 150, title: 'Hats',
+      info: k => k >= n ? 'Back to the shop.' : keys[k] === 'santa' ? SANTA.desc : 'A ' + ACC_NAMES[keys[k]] + ' for your pets. Buy it once and any pet can wear it, in any colour.' + (hatOwned(keys[k]) ? '  You have it.' : ''),
+    });
+    start = i;
+    if (i === n) return;
+    const k = keys[i], name = ACC_NAMES[k], price = hatPrice(k);
+    if (hatOwned(k)) { await say('You already have the ' + name + '! Dress up a pet from the Pets menu.', 'Shopkeeper Ben'); continue; }
+    if (G.coins < price) { sfx('bump'); await say('Oops, you need ' + price + ' coins for that. Win battles to earn more!', 'Shopkeeper Ben'); continue; }
+    G.coins -= price; if (k === 'santa') G.flags.santa_hat = true; else G.flags['hat_' + k] = true;
+    sfx('coin'); bg.flash = 0; saveGame();
+    await say('You bought the ' + name + '!' + (k === 'santa' ? ' It\'s yours forever.' : '') + ' Choose Dress up for a pet to put it on.');
+  }
+}
 async function shopScript() {
   const bg = topScreen();
   await say('Hi there! Welcome to the Pet Shop!', 'Shopkeeper Ben');
   await say('Looking for treats? I don\'t sell those. You find them in treasure chests, and the chests fill up again whenever you rest!', 'Shopkeeper Ben');
-  if (eventOn()) await say('Happy holidays! Until December 31st only, I have the Santa Hat for your pets. And look in the treasure chests: they\'re full of Cranberries!', 'Shopkeeper Ben');
+  await say('New in: hats for your pets! Look on the hat rack.', 'Shopkeeper Ben');
+  if (eventOn()) await say('Happy holidays! Until December 31st only, the hat rack has the Santa Hat too. And look in the treasure chests: they\'re full of Cranberries!', 'Shopkeeper Ben');
   let start = 0;
   for (;;) {
-    const keys = shopKeys(), n = keys.length, it = k => k === 'santa' ? SANTA : ITEMS[k], owned = k => k === 'santa' ? !!G.flags.santa_hat : ITEMS[k].rod && G.bag[k];
-    const opts = keys.map(k => ({ label: it(k).name, right: owned(k) ? 'Got it' : it(k).price + 'c' })).concat([{ label: 'Leave' }]);
+    const keys = shopKeys(), n = keys.length, owned = k => ITEMS[k].rod && G.bag[k];
+    const opts = keys.map(k => k === 'hats' ? { label: 'Hats', right: '>' } : { label: ITEMS[k].name, right: owned(k) ? 'Got it' : ITEMS[k].price + 'c' }).concat([{ label: 'Leave' }]);
     const i = await choose(opts, {
       cancel: n, start, x: W - 160, y: 22, minW: 150, title: 'Buy',
-      info: k => k >= n ? 'Thanks for stopping by!' : keys[k] === 'santa' ? SANTA.desc : ITEMS[keys[k]].desc + (ITEMS[keys[k]].rod ? (G.bag.rod ? '  You have one.' : '  You only need one.') : '  You have ' + G.bag[keys[k]] + '.'),
+      info: k => k >= n ? 'Thanks for stopping by!' : keys[k] === 'hats' ? 'Hats for your pets, from ' + Math.min(...Object.values(HAT_SHOP)) + ' to ' + Math.max(...Object.values(HAT_SHOP)) + ' coins' + (eventOn() ? ', and the Santa Hat for the holidays!' : '.') : ITEMS[keys[k]].desc + (ITEMS[keys[k]].rod ? (G.bag.rod ? '  You have one.' : '  You only need one.') : '  You have ' + G.bag[keys[k]] + '.'),
     });
     start = i;
     if (i === n) { await say('Come back soon!', 'Shopkeeper Ben'); return; }
     const k = keys[i];
-    if (k === 'santa') {
-      if (G.flags.santa_hat) { await say('You already have the Santa Hat! Dress up a pet from the Pets menu.', 'Shopkeeper Ben'); continue; }
-      if (G.coins < SANTA.price) { sfx('bump'); await say('Oops, you need ' + SANTA.price + ' coins for that. Win battles to earn more!', 'Shopkeeper Ben'); continue; }
-      G.coins -= SANTA.price; G.flags.santa_hat = true; sfx('coin'); bg.flash = 0; saveGame();
-      await say('You bought the Santa Hat! It\'s yours forever. Choose Dress up for a pet to put it on.');
-      continue;
-    }
+    if (k === 'hats') { await hatRack(bg); continue; }
     if (ITEMS[k].rod && G.bag[k]) { await say('You already have a Fishing Rod, and one is all you need. It never runs out!', 'Shopkeeper Ben'); continue; }
     if (G.coins < ITEMS[k].price) { sfx('bump'); await say('Oops, you need ' + ITEMS[k].price + ' coins for that. Win battles to earn more!', 'Shopkeeper Ben'); continue; }
     G.coins -= ITEMS[k].price; G.bag[k]++;
@@ -7692,7 +7775,7 @@ async function nicknamePet(p, ask = true) {
 class CustomizeScreen {
   constructor(p, resolve) {
     this.p = p; this.resolve = resolve; this.opaque = true; this.t = 0; this.row = 0;
-    this.kinds = ACC_ORDER.filter(k => k !== 'santa' || G.flags.santa_hat || (p.acc && p.acc.kind === 'santa'));
+    this.kinds = ACC_ORDER.filter(k => !(HAT_SHOP[k] || k === 'santa') || hatOwned(k) || (p.acc && p.acc.kind === k));
     this.kind = p.acc ? Math.max(0, this.kinds.indexOf(p.acc.kind)) : 0; this.color = p.acc ? p.acc.color : 0;
   }
   acc() { return this.kind === 0 ? null : { kind: this.kinds[this.kind], color: this.color }; }
@@ -8524,7 +8607,9 @@ function runSelfTest() {
     }
     if (TITANS.map(t => t.map + t.lv).join() !== 'farm35,canyon40,dunes45,jungle50,lake60' || TITANS.find(t => t.sp === 'monkey').spots.length !== 4 || !TITANS.find(t => t.sp === 'whale').fished) tErr.push('Titan levels and places');
     G = { flags: { gizmo: true } };
-    for (const k in POST_WILD) for (let i = 0; i < 30; i++) { const w = rollWild(MAPS[k], NaN, NaN) || rollWildTable(MAPS[k].pond, postBonus(MAPS[k])); if (w && (w.lv < 25 || w.lv > 60 || canEvolve(w))) tErr.push('wild ' + w.sp + ' Lv ' + w.lv + ' in ' + k + ' after Dr. Gizmo'); }
+    for (const k in MAPS) for (let i = 0; i < 30; i++) {
+      for (const w of [rollWild(MAPS[k], NaN, NaN), rollWildTable(MAPS[k].pond, true)]) if (w && (w.lv < 30 || w.lv > 45 || canEvolve(w)) && !(w.sp === 'reindeer')) tErr.push('wild ' + w.sp + ' Lv ' + w.lv + ' in ' + k + ' after Dr. Gizmo');
+      if (MAPS[k].fish) { const f = wildPet(pick(MAPS[k].fish), true); if (f.lv > 30 || f.lv < 25) tErr.push('fish Lv ' + f.lv + ' in ' + k + ' after Dr. Gizmo'); } }
     G = { flags: {} };
     for (let i = 0; i < 30; i++) { const w = rollWild(MAPS.peak, NaN, NaN); if (w.lv > 17) tErr.push('wild levels rose before Dr. Gizmo'); }
     G = g0;
@@ -9034,9 +9119,9 @@ function runSelfTest() {
     EVENT_FORCE = f0;
     const fresh = newGame('mittens', 'A');
     if (fresh.bag.cranberry !== 0 || TREAT_KEYS.includes('cranberry')) hErr.push('a new game starts with Cranberries');
-    if (!likesTreat(createPet('reindeer', 14), 'cranberry') || TREAT_KEYS.some(k => likesTreat(createPet('reindeer', 14), k)) || SANTA.price !== 500 || SHOP_ORDER.includes('santa')) hErr.push('rules');
+    if (!likesTreat(createPet('reindeer', 14), 'cranberry') || TREAT_KEYS.some(k => likesTreat(createPet('reindeer', 14), k)) || SANTA.price !== 500 || SHOP_ORDER.includes('santa') || Object.values(HAT_SHOP).some(v => v < 50 || v > 200) || Object.keys(HAT_SHOP).length < 5 || Object.keys(HAT_SHOP).some(k => !ACC_ART[k] || !ACC_ORDER.includes(k))) hErr.push('rules');
     const pk = MAPS.peak.wild.find(e => e.sp === 'reindeer'), g0 = G; G = { flags: {}, bag: { cranberry: 3 } };
-    EVENT_FORCE = false; let met = 0; for (let i = 0; i < 200; i++) if (rollWildTable(MAPS.peak.wild).sp === 'reindeer') met++; const keysOff = bagKeys().includes('cranberry'), shopOff = shopKeys().includes('santa');
+    EVENT_FORCE = false; let met = 0; for (let i = 0; i < 200; i++) if (rollWildTable(MAPS.peak.wild).sp === 'reindeer') met++; const keysOff = bagKeys().includes('cranberry'), shopOff = hatKeys().includes('santa');
     G.bag.cranberry = 0; const hidden = !bagKeys().includes('cranberry');
     EVENT_FORCE = true; let met2 = 0; for (let i = 0; i < 200; i++) if (rollWildTable(MAPS.peak.wild).sp === 'reindeer') met2++;
     if (pk.min !== 20 || pk.max !== 20) hErr.push('reindeer should be Lv 20');
@@ -9047,12 +9132,24 @@ function runSelfTest() {
     { const e0 = EVENT_FORCE, n0 = NEWYEAR_FORCE; EVENT_FORCE = true; NEWYEAR_FORCE = true; const a = titleBadgeLines(); NEWYEAR_FORCE = false; const b = titleBadgeLines(); EVENT_FORCE = false; const c = titleBadgeLines(); EVENT_FORCE = e0; NEWYEAR_FORCE = n0;
       if (a !== NEWYEAR_LINES || b !== HOLIDAY_LINES || c !== null) hErr.push('title notice'); }
     if (giftChoices().length < 15 || giftChoices().some(k => !SPECIES[k].evo || SPECIES[k].titan || SPECIES[k].machineOnly) || giftChoices().includes('rocky') || !giftChoices().includes('buddy')) hErr.push('the Christmas pet must be a baby');
+    { const e0 = EVENT_FORCE; EVENT_FORCE = true; const M = 3600;
+      const ok1 = snowAmount(0) === 0 && snowAmount(6 * M) === 0 && snowAmount(7 * M + 30 * 60) === 1 && snowAmount(7 * M + 61 * 60) === 0 && snowAmount(14 * M + 30 * 60) === 1 && snowAmount(7 * M + 2 * 60) > 0 && snowAmount(7 * M + 2 * 60) < 1;
+      EVENT_FORCE = false; const ok2 = snowAmount(7 * M + 30 * 60) === 0; EVENT_FORCE = e0;
+      if (!ok1 || !ok2) hErr.push('December snow: every 7 minutes for a minute, never outside December'); }
+    { const e0 = EVENT_FORCE, g0 = G, m = MAPS.pawsville; G = { flags: {} };
+      EVENT_FORCE = false; const freeOff = isWalkable(m, XMAS_TREE.x, XMAS_TREE.y);
+      EVENT_FORCE = true; const blocked = !isWalkable(m, XMAS_TREE.x, XMAS_TREE.y), seen = new Set([HOME.x + ',' + HOME.y]), q = [[HOME.x, HOME.y]];
+      while (q.length) { const [x, y] = q.pop(); for (const d of Object.values(DIRS)) { const nx = x + d[0], ny = y + d[1], k = nx + ',' + ny; if (!seen.has(k) && isWalkable(m, nx, ny)) { seen.add(k); q.push([nx, ny]); } } }
+      const reach = m.exits.every(e => seen.has(e.x + ',' + e.y)) && m.doors.every(d => seen.has(d.x + ',' + (d.y + 1)));
+      const near = m.npcs.some(n => { const p2 = npcPos(n); return Math.abs(p2.x - XMAS_TREE.x) <= 1 && p2.y >= XMAS_TREE.y - 3 && p2.y <= XMAS_TREE.y; }) || m.doors.some(d => Math.abs(d.x - XMAS_TREE.x) <= 1 && Math.abs(d.y - XMAS_TREE.y) <= 3);
+      EVENT_FORCE = e0; G = g0;
+      if (!freeOff || !blocked || !reach || near) hErr.push('the Christmas tree: only in December, blocks its tile, blocks no path, overlaps nobody'); }
     { const f0 = frame; let jumps = 0, was = 0; for (frame = 0; frame < 600; frame++) { const h = discoHop(); if (h > 0 && !was) jumps++; was = h; } frame = f0;   // 10 seconds without the music playing
       if (Math.abs(jumps - Math.round(10 * SONGS.disco.bpm / 60)) > 1) hErr.push('the dancers jump ' + jumps + ' times in 10 s, not on the beat'); }
-    { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); if (ds.length !== 3 || ds.some(n => n.dancer < 7) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
+    { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); if (ds.length !== 3 || ds.some(n => n.dancer !== 3) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
       for (const n of ds) { const q = npcPos(n); if (q.x < DISCO.x || q.y < DISCO.y || q.x >= DISCO.x + DISCO.w || q.y >= DISCO.y + DISCO.h) hErr.push(n.id + ' is not on the dance floor'); }
       for (let y = DISCO.y; y < DISCO.y + DISCO.h; y++) for (let x = DISCO.x; x < DISCO.x + DISCO.w; x++) if (!TILE_INFO[tileAt(MAPS.pawsville, x, y)].walk || TILE_INFO[tileAt(MAPS.pawsville, x, y)].grass || chestAt(MAPS.pawsville, x, y)) hErr.push('dance floor over ' + tileAt(MAPS.pawsville, x, y) + ' at ' + x + ',' + y); }
-    if (!pk || !pk.event || met || !met2 || !keysOff || !hidden || shopOff || !shopKeys().includes('santa') || !bagKeys().includes('cranberry')) hErr.push('reindeer, Cranberries and the Santa Hat only in the holidays');
+    if (!pk || !pk.event || met || !met2 || !keysOff || !hidden || shopOff || !hatKeys().includes('santa') || !bagKeys().includes('cranberry')) hErr.push('reindeer, Cranberries and the Santa Hat only in the holidays');
     EVENT_FORCE = f0; G = g0;
     check('Holiday event: December 1st to December 31st only, with the Santa Hat (500 coins), Cranberries in chests and reindeer on Frosty Peak', !hErr.length, hErr.slice(0, 4).join('; '));
   }
@@ -9475,6 +9572,10 @@ function devView(v) {
     else if (location.hash.includes('party')) { G.party = [createPet('snowfox', 100, MAX_LV), createPet('whale', 60, MAX_LV), createPet('monkey', 50, MAX_LV)]; push(new PartyScreen(() => {})); }
     else { push(overworld); enterMap(t.map, t.x, t.y + 2, 'up'); world.banner = 0; }
   }
+  else if (v === 'snowstorm') { EVENT_FORCE = true; push(overworld); enterMap('peak', MAPS.peak.spawn.x, MAPS.peak.spawn.y, MAPS.peak.spawn.dir); world.banner = 0; }   // #view=snowstorm : Frosty Peak in December
+  else if (v === 'snowfall') { EVENT_FORCE = true; frame = SNOW_EVERY + 30 * 60; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; }   // #view=snowfall : the passing December snow
+  else if (v === 'xmastree') { EVENT_FORCE = true; push(overworld); enterMap('pawsville', XMAS_TREE.x, XMAS_TREE.y + 2, 'up'); world.banner = 0; }   // #view=xmastree
+  else if (v === 'hats') { const q = G.party[0]; for (const k in HAT_SHOP) G.flags['hat_' + k] = true; push({ opaque: true, update() {}, hint() { return 'Hats on the Pet Shop hat rack'; }, draw() { ctx.drawImage(menuBackdrop('rose'), 0, 0); Object.keys(HAT_SHOP).concat(['santa']).forEach((k, i) => { const x = 12 + (i % 4) * 104, y = 8 + Math.floor(i / 4) * 110; box(x, y, 98, 104, '#e3eefc'); drawPet(q, x + 17, y + 6, 2, { acc: { kind: k, color: i % ACC_COLORS.length } }); drawTextC(ACC_NAMES[k], x + 49, y + 80, COL.ink); drawTextC(k === 'santa' ? '500c (Dec)' : HAT_SHOP[k] + 'c', x + 49, y + 91, COL.dim); }); } }); }   // #view=hats
   else if (v === 'disco') { push(overworld); enterMap('pawsville', gx('pawsville', 13), gy('pawsville', 20), 'up'); world.banner = 0; }   // #view=disco
   else if (v === 'danceoff') { G.name = 'Sam'; const n = MAPS.pawsville.npcs.find(q => q.id === 'bob'), d = push(new DanceOffScreen(n, () => {})); d.t = DANCE.count * 60 + 900; d.me = 97; d.them = 104; d.meHop = 4; }   // #view=danceoff
   else if (v === 'xmasgift') { XMAS_FORCE = true; G.flags['xmas_' + new Date().getFullYear()] = true; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; G.name = 'Sam'; runScript(async () => { await say('Merry Christmas, {name}! There\'s a present with your name on it...'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=xmasgift
@@ -9875,10 +9976,16 @@ async function runSmoke() {
       EVENT_FORCE = true; G.coins = 600; G.party = [createPet('buddy', 30, MAX_LV)];
       runScript(shopScript);
       for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) { await key('Enter'); await wait(4); }
-      const offered = topScreen() instanceof ChoiceScreen && topScreen().opts.some(o => o.label === 'Santa Hat');
-      for (let i = 0; i < shopKeys().indexOf('santa'); i++) await key('ArrowDown');
-      await key('Enter'); await mash(() => topScreen() instanceof ChoiceScreen, 40); await key('Escape'); await mash(idle, 40);
-      ok('In the holidays the Pet Shop sells the Santa Hat for 500 coins', offered && G.flags.santa_hat === true && G.coins === 100);
+      for (let i = 0; i < shopKeys().indexOf('hats'); i++) await key('ArrowDown');
+      await key('Enter'); await wait(4);                                                     // the hat rack
+      const rack = topScreen() instanceof ChoiceScreen && topScreen().opts.map(o => o.label);
+      const offered = !!rack && rack.includes('Santa Hat') && rack.includes('Wizard Hat');
+      for (let i = 0; i < hatKeys().indexOf('santa'); i++) await key('ArrowDown');
+      await key('Enter'); await mash(() => topScreen() instanceof ChoiceScreen, 40);
+      for (let i = 0; i < hatKeys().indexOf('santa'); i++) await key('ArrowUp');               // and a Beanie for 50
+      await key('Enter'); await mash(() => topScreen() instanceof ChoiceScreen, 40);
+      await key('Escape'); await mash(() => topScreen() instanceof ChoiceScreen, 40); await key('Escape'); await mash(idle, 40);
+      ok('The Pet Shop has a hat rack (50 to 200 coins), with the Santa Hat for 500 in the holidays', offered && G.flags.santa_hat === true && G.flags.hat_beanie === true && G.coins === 50);
       G.chestOpen = {}; Math.random = () => 0.9; const berries0 = G.bag.cranberry;
       enterMap('pawsville', gx('pawsville', 9), gy('pawsville', 3), 'up'); await wait(5);
       await key('Enter'); await mash(idle, 40);
@@ -9901,7 +10008,7 @@ async function runSmoke() {
       ok('A pet can wear the Santa Hat once you own it', hatAt > 0 && q.acc && q.acc.kind === 'santa');
       EVENT_FORCE = false; enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5);
       const cs2 = new CustomizeScreen(createPet('mittens', 5), () => {});
-      ok('After December 31st the Cranberries are gone, but the hat and the reindeer stay', G.bag.cranberry === 0 && G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && !shopKeys().includes('santa'));
+      ok('After December 31st the Cranberries are gone, but the hat and the reindeer stay', G.bag.cranberry === 0 && G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && cs2.kinds.includes('beanie') && !cs2.kinds.includes('wizard') && !hatKeys().includes('santa'));
       G.flags.santa_hat = false; const cs3 = new CustomizeScreen(createPet('mittens', 5), () => {});
       ok('Without the hat, the dress-up screen does not offer it', !cs3.kinds.includes('santa'));
       EVENT_FORCE = false; bagMenu.last = 0;

@@ -76,11 +76,15 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 
 **Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December. Pawsville and Sunny Farm play **Jingle Bells** all month.
 
+**Christmas tree.** All December a decorated Christmas tree with presents stands in Pawsville, between the Pet Shop and the disco.
+
+**December weather.** All December, every seven minutes of play a snowfall drifts across the screen for about a minute, and Frosty Peak is in a snowstorm. The rest of the year the weather is as usual.
+
 **Christmas Day.** Play on December 25th and you're given one random baby pet (never a grown-up form), once each year.
 
 **New Year.** From January 1st to 5th the title screen wishes you a happy new year and invites you back for the next holiday event.
 
-**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. They're fast, and Boogie Bob is the fastest. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
+**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 3 moves a second, so beat 180 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
 **After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
 
@@ -92,13 +96,13 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 | Swingo, a massive monkey (swings to a new tree after each win: beat it 4 times) | Parrot Jungle | 50 |
 | Big Blue, a blue whale (found by fishing) | Splash Lake | 60 |
 
-Pets stop growing at Lv 30 until Dr. Gizmo is beaten; after that they can reach Lv 100, and wild pets everywhere are much stronger so there is something to train against.
+Pets stop growing at Lv 30 until Dr. Gizmo is beaten; after that they can reach Lv 100, and wild pets everywhere are Lv 30 to 45 so there is something to train against. Fish you catch stay at Lv 30 at most, so you still have to train them up.
 
 **Bosses:** on the main road, a giant pet waits beyond the gatekeeper of Pebble Canyon (Bramble, Lv 12), Misty Marsh (Gloop, Lv 15) and Frosty Peak (Blizzard, Lv 20). Each is one tough pet with lots of HP. It can't be befriended, and it steps aside once you beat it. In Parrot Jungle a Tiger called Rumble (Lv 15) guards the bridge to Keeper Kai. In Sunny Dunes an Anaconda called Coil (Lv 15) blocks the rocks in front of Ranger Sandy. Dr. Gizmo's team is Lv 28, and your own pets can train up to Lv 30, so expect to train a full team of six to about Lv 24 before the last fight.
 
 **Trainers and puzzles:** eleven more trainers stand along the roads and challenge you when you walk in front of them. There is a puzzle to find in Pebble Canyon (the Echo Stones), Splash Lake (the Three Lanterns), Parrot Jungle (a parrot's memory game) and Frosty Peak (the Snow Owl's questions), each with a prize, and Dr. Gizmo hides behind a force field until you work out his three-number code from the notes in his lab.
 
-**The Pet Shop** sells Bandages (150 coins), Big Bandages (500 coins) and the Fishing Rod. Bandages cannot be used in the big battles: bosses, Trail Ribbon guardians, the Champion and Dr. Gizmo.
+**The Pet Shop** sells Bandages (150 coins), Big Bandages (500 coins) and the Fishing Rod. Its **hat rack** sells hats for your pets: Beanie 50, Cap 75, Cowboy Hat 100, Chef Hat 125, Pirate Hat 150 and Wizard Hat 200 coins. Buy one once and any pet can wear it, in any colour. Bandages cannot be used in the big battles: bosses, Trail Ribbon guardians, the Champion and Dr. Gizmo.
 
 **Fishing:** fish take no treats and never appear in battles. Buy the **Fishing Rod** at the Pet Shop for 350 coins (you only need one, and it never runs out). Stand at the edge of any water, face it and press Talk to cast. Wait for a bite, then press again while the sliding marker is in the green part of the bar, and the fish joins you.
 
