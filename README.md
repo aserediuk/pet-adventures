@@ -61,6 +61,8 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 
 **Names and dress-up:** when you start a new game you choose to be a boy or a girl, type your name and make your hero your own: hair, skin, hoodie colour and an extra (a cap, beanie, sun hat, glasses, scarf, crown or cape, in six colours). Change any of it, your name included, at any time in Menu, Customize. Give pets nicknames, and dress them up with a bow, top hat, crown, flower or party hat in 6 colors (Menu, Pets, pick a pet).
 
+**Your house:** walk in through your front door to rest (your pets heal and the chests fill up again) or to **decorate**: choose the wallpaper, floor, bed, curtains, rug, a picture, a shelf, a plant, a lamp and a toy. Your first three pets sit on the floor with their hats on. The H button still takes you to the path outside your house.
+
 **Making friends:** offer a tired wild pet a treat it really likes. Treats are not sold in the shop: you find them in treasure chests. Each time you open a chest there is a 67% chance of one random treat inside, and every chest fills up again when you rest at home or at the Clinic. Pets eat what they like in real life:
 
 | Treat | Loved by |

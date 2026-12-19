@@ -5722,7 +5722,7 @@ function newGame(starterSp, name, look) {
     v: 1, big: 1, look: cleanLook(look), name: cleanName(name) || 'Hero', map: 'pawsville', x: sp.x, y: sp.y, dir: sp.dir,
     party: [createPet(starterSp, 5)], pen: [],
     bag: starterBag(starterSp), coins: 100,
-    chests: {}, chestOpen: {}, flags: {}, quests: {}, puz: {}, stats: { caught: 0, wins: 0, battles: 0, time: 0, steps: 0 },
+    chests: {}, chestOpen: {}, flags: {}, quests: {}, puz: {}, home: {}, stats: { caught: 0, wins: 0, battles: 0, time: 0, steps: 0 },
     musicTheme: activeThemeKey,
   };
 }
@@ -5761,6 +5761,7 @@ function loadGame() {
     if (!d.chestOpen || typeof d.chestOpen !== 'object') d.chestOpen = Object.assign({}, d.chests);   // older saves: opened chests stay open until the next rest
     d.quests = (d.quests && typeof d.quests === 'object') ? d.quests : {};
     d.puz = (d.puz && typeof d.puz === 'object') ? d.puz : {};
+    d.home = (d.home && typeof d.home === 'object') ? d.home : {};
     d.look = cleanLook(d.look);   // saves from before you could customize your hero get the original boy
     if (!MainThemes[d.musicTheme]) delete d.musicTheme;
     if (!d.big && Number.isFinite(d.x) && Number.isFinite(d.y)) { d.x = gx(d.map, d.x); d.y = gy(d.map, d.y); }   // saves from before the maps grew: move the player to the same spot
@@ -6798,15 +6799,170 @@ async function openChest(c) {
   saveGame();
   await say(got.length ? 'You found ' + got.join(' and ') + '!' : CHEST_EMPTY);
 }
+// ---- Your house (user's design): walk in through the front door to rest or decorate. The Home button still brings you outside.
+// Each decoration spot has a list of choices; G.home holds the chosen index for each spot.
+const HOME_DECOR = [
+  { id: 'wall',    name: 'Wallpaper', opts: ['Cream', 'Mint stripes', 'Sky dots', 'Rose hearts', 'Lilac stars', 'Sunny'] },
+  { id: 'floor',   name: 'Floor',     opts: ['Wood', 'Checker', 'Blue carpet', 'Pink carpet', 'Stone'] },
+  { id: 'bed',     name: 'Bed',       opts: ['Red', 'Blue', 'Green', 'Purple', 'Pet print'] },
+  { id: 'curtain', name: 'Curtains',  opts: ['Yellow', 'Red', 'Blue', 'Green', 'None'] },
+  { id: 'rug',     name: 'Rug',       opts: ['None', 'Round red', 'Blue', 'Rainbow', 'Paw print'] },
+  { id: 'picture', name: 'Picture',   opts: ['None', 'Your pet', 'Mountains', 'Sunset', 'Big star'] },
+  { id: 'shelf',   name: 'Shelf',     opts: ['None', 'Books', 'Ribbons', 'Plants'] },
+  { id: 'plant',   name: 'Plant',     opts: ['None', 'Fern', 'Cactus', 'Sunflower'] },
+  { id: 'lamp',    name: 'Lamp',      opts: ['None', 'Floor lamp', 'Lava lamp'] },
+  { id: 'toy',     name: 'Toy',       opts: ['None', 'Ball', 'Teddy bear', 'Toy box'] },
+];
+function homeDecor() { const h = (G && G.home) || {}; const o = {}; for (const d of HOME_DECOR) o[d.id] = Number.isInteger(h[d.id]) && h[d.id] >= 0 && h[d.id] < d.opts.length ? h[d.id] : 0; return o; }
+const HOME_CACHE = {};
+const ROOM_H = 176;   // the room fills the screen above the dialogue box
+function homeRoom(dec) {
+  const key = HOME_DECOR.map(d => dec[d.id]).join(',') + '|' + (G ? ribbonCount() : 0) + '|' + (G && G.party[0] ? G.party[0].sp : '');
+  if (HOME_CACHE[key]) return HOME_CACHE[key];
+  for (const k in HOME_CACHE) delete HOME_CACHE[k];   // keep just the current look
+  const c = makeCanvas(W, ROOM_H), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const ell = (cx, cy, rx, ry, col) => { g.fillStyle = col; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); } };
+  const WALL = 100;
+  // wallpaper
+  const wp = [['#fffbe9', '#f6e6bc', null], ['#b8f4dc', '#6fd8b8', 'stripes'], ['#a9d4fb', '#ffffff', 'dots'], ['#ffb3a8', '#f0689a', 'hearts'], ['#cfa8f2', '#fff29a', 'stars'], ['#fff29a', '#ffd94a', 'stripes']][dec.wall];
+  R(0, 0, W, WALL, wp[0]);
+  for (let y = 0; y < WALL; y += 12) for (let x = 0; x < W; x += 12) {
+    const ox = (y / 12) % 2 ? 6 : 0;
+    if (wp[2] === 'stripes' && x % 24 === 0) R(x, y, 10, 12, wp[1]);
+    else if (wp[2] === 'dots') R(x + ox + 4, y + 4, 3, 3, wp[1]);
+    else if (wp[2] === 'hearts') { R(x + ox + 3, y + 4, 2, 2, wp[1]); R(x + ox + 6, y + 4, 2, 2, wp[1]); R(x + ox + 3, y + 6, 5, 2, wp[1]); R(x + ox + 4, y + 8, 3, 1, wp[1]); }
+    else if (wp[2] === 'stars') { R(x + ox + 5, y + 3, 1, 5, wp[1]); R(x + ox + 3, y + 5, 5, 1, wp[1]); }
+  }
+  R(0, WALL - 6, W, 6, '#bf703a'); R(0, WALL - 6, W, 1, '#e39a52'); R(0, WALL - 1, W, 1, '#5e3132');   // skirting board
+  // floor
+  const fl = dec.floor;
+  for (let y = WALL; y < ROOM_H; y++) for (let x = 0; x < W; x += 2) {
+    let col;
+    if (fl === 0) { const row = Math.floor((y - WALL) / 10), px = (x + row * 37) % 64; col = (y - WALL) % 10 === 0 || px === 0 ? '#8f4c32' : row % 2 ? '#e39a52' : '#f9cc80'; }
+    else if (fl === 1) col = (Math.floor(x / 16) + Math.floor((y - WALL) / 12)) % 2 ? '#fffbe9' : '#232a4a';
+    else if (fl === 2) col = (x * 7 + y * 13) % 23 === 0 ? '#6aa6ee' : '#4274cc';
+    else if (fl === 3) col = (x * 7 + y * 13) % 23 === 0 ? '#ffb3a8' : '#f0689a';
+    else { const bx = Math.floor((x + (Math.floor((y - WALL) / 14) % 2) * 12) / 24); col = (y - WALL) % 14 === 0 || (x + (Math.floor((y - WALL) / 14) % 2) * 12) % 24 === 0 ? '#6f5a80' : bx % 2 ? '#d4c2cc' : '#a88faa'; }
+    g.fillStyle = col; g.fillRect(x, y, 2, 1);
+  }
+  // window with a view and curtains
+  R(56, 14, 72, 56, '#5e3132'); R(60, 18, 64, 48, '#a9d4fb'); R(60, 50, 64, 16, '#8ac84e'); ell(78, 30, 8, 4, '#ffffff'); R(91, 18, 2, 48, '#5e3132'); R(60, 41, 64, 2, '#5e3132'); R(54, 70, 76, 4, '#bf703a');
+  const cu = ['#ffd94a', '#e8493f', '#4274cc', '#5cad4d', null][dec.curtain];
+  if (cu) for (const x0 of [48, 118]) { R(x0, 10, 18, 60, cu); for (let x = x0 + 3; x < x0 + 18; x += 5) R(x, 10, 1, 60, 'rgba(0,0,0,0.18)'); }
+  R(44, 8, 96, 3, '#5e3132');
+  // picture
+  if (dec.picture) {
+    R(262, 18, 52, 40, '#8f4c32'); R(266, 22, 44, 32, '#fffbe9');
+    if (dec.picture === 1 && G && G.party[0]) g.drawImage(PET_SPR[G.party[0].sp], 272, 22);
+    else if (dec.picture === 2) { R(266, 22, 44, 32, '#a9d4fb'); g.fillStyle = '#6f5a80'; g.beginPath(); g.moveTo(266, 54); g.lineTo(282, 30); g.lineTo(294, 44); g.lineTo(302, 34); g.lineTo(310, 54); g.fill(); R(279, 31, 6, 3, '#ffffff'); }
+    else if (dec.picture === 3) { R(266, 22, 44, 11, '#8f5cd6'); R(266, 33, 44, 10, '#f0689a'); R(266, 43, 44, 11, '#ffae48'); ell(288, 46, 8, 6, '#fff29a'); R(266, 48, 44, 6, '#2c4a94'); }
+    else if (dec.picture === 4) { R(287, 26, 2, 24, '#ffd94a'); R(276, 37, 24, 2, '#ffd94a'); R(282, 31, 12, 12, '#ffd94a'); }
+  }
+  // shelf
+  if (dec.shelf) {
+    R(168, 44, 80, 4, '#bf703a'); R(168, 48, 80, 1, '#5e3132'); R(172, 48, 3, 6, '#8f4c32'); R(241, 48, 3, 6, '#8f4c32');
+    if (dec.shelf === 1) ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a', '#8f5cd6', '#ffae48', '#e8493f', '#4274cc'].forEach((col, k) => R(174 + k * 8 + (k > 4 ? 6 : 0), 30 + (k % 3), 6, 14 - (k % 3), col));
+    else if (dec.shelf === 2) { const n = G ? Math.max(1, ribbonCount()) : 1; for (let k = 0; k < n; k++) { const x = 178 + k * 16; R(x, 28, 10, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 2, 36, 2, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 6, 36, 2, 7, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 3, 30, 4, 4, '#fffbe9'); } }
+    else for (let k = 0; k < 3; k++) { const x = 180 + k * 24; R(x, 36, 10, 8, '#bf703a'); ell(x + 5, 32, 6, 5, '#5cad4d'); ell(x + 3, 30, 3, 3, '#8ac84e'); }
+  }
+  // bed against the left wall
+  const bc = ['#e8493f', '#4274cc', '#5cad4d', '#8f5cd6', '#ffae48'][dec.bed];
+  R(10, 70, 8, 72, '#8f4c32'); R(10, 70, 8, 3, '#e39a52');   // headboard
+  R(16, 100, 96, 30, '#fffbe9'); R(16, 128, 96, 12, '#bf703a'); R(16, 138, 4, 10, '#5e3132'); R(108, 138, 4, 10, '#5e3132');
+  R(22, 96, 26, 14, '#ffffff'); R(22, 108, 26, 2, '#dcc392');   // pillow
+  R(44, 100, 68, 30, bc); R(44, 100, 68, 3, 'rgba(255,255,255,0.35)'); R(44, 127, 68, 3, 'rgba(0,0,0,0.2)');
+  if (dec.bed === 4) for (let k = 0; k < 6; k++) { const x = 54 + (k % 3) * 20, y = 108 + Math.floor(k / 3) * 12; ell(x, y + 2, 3, 2, '#5e3132'); for (const dx of [-4, 0, 4]) R(x + dx - 1, y - 3 - (dx ? 0 : 1), 2, 2, '#5e3132'); }
+  // rug
+  const rugY = 146;
+  if (dec.rug === 1) { ell(230, rugY, 62, 18, '#ac2c3c'); ell(230, rugY, 54, 14, '#e8493f'); ell(230, rugY, 30, 7, '#ffb3a8'); }
+  else if (dec.rug === 2) { R(170, rugY - 16, 120, 32, '#2c4a94'); R(174, rugY - 12, 112, 24, '#6aa6ee'); for (let x = 174; x < 286; x += 8) { R(x, rugY - 18, 2, 2, '#fffbe9'); R(x, rugY + 16, 2, 2, '#fffbe9'); } }
+  else if (dec.rug === 3) ['#e8493f', '#ffae48', '#ffd94a', '#5cad4d', '#4274cc', '#8f5cd6'].forEach((col, k) => ell(230, rugY, 64 - k * 9, 19 - k * 2.6, col));
+  else if (dec.rug === 4) { ell(230, rugY, 60, 18, '#f6e6bc'); ell(230, rugY + 4, 12, 8, '#8f4c32'); for (const [dx, dy] of [[-16, -6], [-6, -11], [6, -11], [16, -6]]) ell(230 + dx, rugY + dy, 4, 3, '#8f4c32'); }
+  // plant in the right corner
+  if (dec.plant) {
+    R(392, 124, 22, 20, '#bf703a'); R(392, 124, 22, 3, '#e39a52'); R(410, 127, 4, 17, '#8f4c32');
+    if (dec.plant === 1) for (const [dx, dy, r] of [[11, -10, 10], [3, -4, 7], [19, -4, 7], [11, -20, 7]]) ell(392 + dx, 124 + dy, r, r * 0.8, '#389055');
+    else if (dec.plant === 2) { R(399, 92, 8, 32, '#5cad4d'); R(391, 102, 6, 4, '#5cad4d'); R(391, 96, 4, 8, '#5cad4d'); R(409, 98, 6, 4, '#5cad4d'); R(411, 90, 4, 10, '#5cad4d'); R(402, 88, 2, 2, '#f0689a'); }
+    else { R(402, 80, 2, 44, '#389055'); R(396, 104, 6, 3, '#389055'); ell(403, 74, 10, 10, '#ffd94a'); ell(403, 74, 4, 4, '#8f4c32'); }
+  }
+  // lamp
+  if (dec.lamp === 1) { R(150, 66, 2, 76, '#5e3132'); R(144, 142, 14, 3, '#5e3132'); R(140, 52, 22, 14, '#fff29a'); R(140, 52, 22, 2, '#ffd94a'); }
+  else if (dec.lamp === 2) { R(146, 118, 12, 4, '#8f5cd6'); R(144, 142, 16, 6, '#8f5cd6'); g.fillStyle = '#f0689a'; g.fillRect(146, 122, 12, 20); ell(150, 128, 3, 3, '#ffd94a'); ell(154, 136, 2, 2, '#ffd94a'); }
+  // toy, on the floor by the rug
+  if (dec.toy === 1) { ell(300, 160, 7, 7, '#e8493f'); R(294, 158, 12, 2, '#fffbe9'); }
+  else if (dec.toy === 2) { ell(304, 158, 8, 8, '#bb8c58'); ell(304, 146, 6, 6, '#bb8c58'); ell(299, 141, 2, 2, '#8f5e44'); ell(309, 141, 2, 2, '#8f5e44'); R(302, 145, 1, 1, '#3a2630'); R(306, 145, 1, 1, '#3a2630'); ell(304, 160, 4, 4, '#dcb878'); }
+  else if (dec.toy === 3) { R(292, 140, 28, 22, '#e8493f'); R(292, 140, 28, 4, '#ffd94a'); R(304, 146, 4, 4, '#ffd94a'); R(296, 136, 6, 6, '#4274cc'); ell(314, 138, 4, 4, '#5cad4d'); }
+  // the door back outside, on the right wall
+  R(330, 30, 40, 70, '#5e3132'); R(334, 34, 32, 66, '#bf703a'); R(360, 66, 3, 3, '#ffd94a');
+  return (HOME_CACHE[key] = c);
+}
+function drawHome(dec, t) {
+  ctx.fillStyle = '#14121e'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(homeRoom(dec), 0, 0);
+  if (dec.lamp === 1) { ctx.globalAlpha = 0.6; ctx.drawImage(GLOW, 151 - 32, 59 - 32); ctx.globalAlpha = 1; }
+  if (dec.lamp === 2) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(149, 140 - Math.floor(t / 12) % 16, 3, 3); }   // a rising blob in the lava lamp
+  // your pets sit on the floor, the first three in your party, with their hats on
+  (G ? G.party.slice(0, 3) : []).forEach((p, k) => { const x = 186 + k * 34, y = 116 + (k % 2) * 6; drawShadow(x + 16, y + 30, 18, 4); drawPet(p, x, y - (Math.floor(t / 40 + k) % 2), 1); });
+  drawShadow(350, 152, 22, 5); drawPerson('player', 'down', idleFrame(2), 334, 120, 2);   // you, by the door, at the pets' size
+  ctx.fillStyle = 'rgba(255,190,90,0.06)'; ctx.fillRect(0, 0, W, ROOM_H);
+}
+class HomeScreen {
+  constructor() { this.opaque = true; this.t = 0; this.flash = 0; }
+  update() { this.t++; if (this.flash > 0) this.flash--; }
+  draw() { drawHome(homeDecor(), this.t); if (this.flash) { ctx.fillStyle = 'rgba(255,255,255,' + (this.flash / 60 * 0.6).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); } }
+  hint() { return ''; }
+}
+// Decorating: Up/Down picks what to change, Left/Right changes it, and the room updates as you go. Enter keeps the new look, the Menu button puts it back.
+class DecorateScreen {
+  constructor(resolve) { this.opaque = true; this.t = 0; this.row = 0; this.dec = homeDecor(); this.resolve = resolve; }
+  update(inp) {
+    this.t++;
+    for (const a of inp) {
+      if (a === 'up' || a === 'down') { this.row = (this.row + (a === 'up' ? HOME_DECOR.length - 1 : 1)) % HOME_DECOR.length; sfx('move'); }
+      else if (a === 'left' || a === 'right') { const d = HOME_DECOR[this.row], n = d.opts.length; this.dec[d.id] = (this.dec[d.id] + (a === 'left' ? n - 1 : 1)) % n; sfx('move'); }
+      else if (a === 'ok') { G.home = Object.assign({}, this.dec); sfx('emote_heart'); pop(this); this.resolve(true); return; }
+      else if (a === 'back') { sfx('cancel'); pop(this); this.resolve(false); return; }
+    }
+  }
+  draw() {
+    drawHome(this.dec, this.t);
+    const d = HOME_DECOR[this.row];
+    box(DLG.x, DLG.y, DLG.w, DLG.h);
+    drawText('Decorate (' + (this.row + 1) + '/' + HOME_DECOR.length + ')', DLG.x + 10, DLG.y + 8, COL.dim);
+    drawText(d.name, DLG.x + 10, DLG.y + 24, COL.ink, 2);
+    drawText('<', 236, DLG.y + 28, COL.accent); drawTextC(d.opts[this.dec[d.id]], 318, DLG.y + 28, COL.ink); drawText('>', 396, DLG.y + 28, COL.accent);
+    for (let k = 0; k < d.opts.length; k++) { ctx.fillStyle = k === this.dec[d.id] ? COL.accent : COL.dim; ctx.fillRect(318 - d.opts.length * 5 + k * 10, DLG.y + 42, 6, 3); }
+  }
+  hint() { return 'Up/Down: what   Left/Right: change   Enter: keep   ' + hintKeys() + ': undo'; }
+}
+async function homeScript(bg) {
+  for (;;) {
+    const c = await choose(['Rest', 'Decorate', 'Leave'], { cancel: 2, prompt: 'Home sweet home! What would you like to do?' });
+    if (c === 0) {
+      for (const p of G.party) healPet(p);
+      refillChests();
+      sfx('heal'); bg.flash = 60;
+      await wait(40);
+      await say('You and your pets take a cozy nap. Everyone feels rested and full of energy!');
+      saveGame();
+    } else if (c === 1) {
+      const kept = await new Promise(r => push(new DecorateScreen(r)));
+      if (kept) { saveGame(); await say('Your room looks great!'); }
+    } else return;
+  }
+}
 async function enterBuilding(door) {
   sfx('door');
   saveGame();
   if (door.kind === 'home') {
-    await say('Home sweet home! You and your pets take a cozy nap.');
-    for (const p of G.party) healPet(p);
-    refillChests();
-    sfx('heal');
-    await say('Everyone feels rested and full of energy!');
+    await fadeTo(1, 10);
+    const bg = push(new HomeScreen());
+    playMusic('interior');
+    await fadeTo(0, 10);
+    await homeScript(bg);
+    await fadeTo(1, 10);
+    pop(bg);
+    playMusic(mapMusic());
   } else {
     await fadeTo(1, 10);
     const bg = push(new BuildingScreen(door.kind));
@@ -8737,6 +8893,9 @@ function runSelfTest() {
   { const fake = { o: {}, t: 0 }; battleImpact(fake, 'E', 2); if (!(fake.flash > 0) || !(fake.shake > 0) || fake.fx.length < 20) grErr.push('super effective impact'); const n = fake.fx.length; for (let i = 0; i < 80; i++) fxUpdate(fake); if (fake.fx.length || !n) grErr.push('particles never end'); }
   for (const k in MAPS) if (!MOOD[k]) grErr.push(k + ' has no mood');
   if (!SUNBEAMS || SUNBEAMS.height !== H || !VIGNETTE || VIGNETTE.width !== W || !MIST || !LIGHT_POOL || !GLOW) grErr.push('light overlays');
+  { const g0 = G; G = { party: [createPet('mittens', 5)], flags: {}, home: {} };   // every decoration choice draws a room
+    for (const d of HOME_DECOR) for (let k = 0; k < d.opts.length; k++) { const r = homeRoom(Object.assign(homeDecor(), { [d.id]: k })); if (r.width !== W || r.height !== ROOM_H) grErr.push('home ' + d.id + ' ' + k); }
+    G = g0; }
   for (const kind of ['clinic', 'shop']) { const r = roomBackdrop(kind); if (r.width !== W || r.height !== H || r.pix.d.some(c => !c)) grErr.push(kind + ' interior'); }
   for (const fest of [false, true]) { const d = dioramaBackdrop(fest); if (d.width !== W || d.height !== H) grErr.push('diorama'); }
   { const lg = logoSprite('PET', 5, LOGO_CORAL()); if (lg.width > W || !lg.pix.d.includes(PI.ink[0])) grErr.push('logo'); if (logoSprite('ADVENTURES', 3, LOGO_WARM()).width > W) grErr.push('logo too wide'); }
@@ -9580,6 +9739,7 @@ function devView(v) {
   else if (v === 'snowfall') { EVENT_FORCE = true; frame = SNOW_EVERY + 30 * 60; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; }   // #view=snowfall : the passing December snow
   else if (v === 'xmastree') { EVENT_FORCE = true; push(overworld); enterMap('pawsville', XMAS_TREE.x, XMAS_TREE.y + 2, 'up'); world.banner = 0; }   // #view=xmastree
   else if (v === 'hats') { const q = G.party[0]; for (const k in HAT_SHOP) G.flags['hat_' + k] = true; push({ opaque: true, update() {}, hint() { return 'Hats on the Pet Shop hat rack'; }, draw() { ctx.drawImage(menuBackdrop('rose'), 0, 0); Object.keys(HAT_SHOP).concat(['santa']).forEach((k, i) => { const x = 12 + (i % 4) * 104, y = 8 + Math.floor(i / 4) * 110; box(x, y, 98, 104, '#e3eefc'); drawPet(q, x + 17, y + 6, 2, { acc: { kind: k, color: i % ACC_COLORS.length } }); drawTextC(ACC_NAMES[k], x + 49, y + 80, COL.ink); drawTextC(k === 'santa' ? '500c (Dec)' : HAT_SHOP[k] + 'c', x + 49, y + 91, COL.dim); }); } }); }   // #view=hats
+  else if (v === 'home') { push(new HomeScreen()); if (location.hash.includes('fancy')) G.home = { wall: 3, floor: 0, bed: 4, curtain: 2, rug: 3, picture: 1, shelf: 2, plant: 3, lamp: 1, toy: 2 }; else if (location.hash.includes('decor')) { G.home = { wall: 2, floor: 2, bed: 1, curtain: 1, rug: 4, picture: 2, shelf: 1, plant: 1, lamp: 2, toy: 3 }; const d = push(new DecorateScreen(() => {})); d.row = 4; } }   // #view=home[&fancy|&decor]
   else if (v === 'disco') { push(overworld); enterMap('pawsville', gx('pawsville', 13), gy('pawsville', 20), 'up'); world.banner = 0; }   // #view=disco
   else if (v === 'danceoff') { G.name = 'Sam'; const n = MAPS.pawsville.npcs.find(q => q.id === 'bob'), d = push(new DanceOffScreen(n, () => {})); d.t = DANCE.count * 60 + 900; d.me = 97; d.them = 104; d.meHop = 4; }   // #view=danceoff
   else if (v === 'xmasgift') { XMAS_FORCE = true; G.flags['xmas_' + new Date().getFullYear()] = true; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; G.name = 'Sam'; runScript(async () => { await say('Merry Christmas, {name}! There\'s a present with your name on it...'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=xmasgift
@@ -9975,6 +10135,27 @@ async function runSmoke() {
       await mash(idle, 60);
       ok('Fishing: no rod sends you to the shop; a miss loses the fish; a press in the green catches one', need && waited && missed && G.party.length === 2 && petType(G.party[1]) === 'Fish' && G.bag.rod === 1 && G.stats.caught === caught0 + 1);
       G.flags = flags0; G.party = keepParty; G.bag = keepBag; G.pen = keepPen; G.stats.caught = caught0; }
+    // Your house: walk in the front door to rest or decorate; leaving puts you on the path outside. The Home button still lands you outside.
+    { const keepParty = G.party, home0 = Object.assign({}, G.home), open0 = Object.assign({}, G.chestOpen);
+      G.party = [createPet('buddy', 9)]; G.party[0].hp = 2; G.home = {};
+      enterMap('pawsville', HOME.x, HOME.y, 'up'); await wait(5);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); await wait(14);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+      for (let i = 0; i < 60 && !(topScreen() instanceof ChoiceScreen); i++) await wait(4);
+      const inside = stack.some(q => q instanceof HomeScreen) && topScreen() instanceof ChoiceScreen;
+      await key('Enter'); await mash(() => topScreen() instanceof ChoiceScreen, 80);              // Rest
+      const rested = G.party[0].hp === maxHp(G.party[0]);
+      await key('ArrowDown'); await key('Enter'); await wait(4);                                   // Decorate
+      const dec = topScreen() instanceof DecorateScreen;
+      await key('ArrowRight'); await key('ArrowRight'); await key('ArrowDown'); await key('ArrowRight'); await key('Enter');   // wallpaper +2, floor +1, keep
+      await mash(() => topScreen() instanceof ChoiceScreen, 60);
+      const kept = G.home.wall === 2 && G.home.floor === 1 && JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').home?.wall === 2;
+      await key('ArrowDown'); await key('Enter'); await wait(4);                                   // Decorate again, then undo
+      await key('ArrowRight'); await key('Escape'); await mash(() => topScreen() instanceof ChoiceScreen, 60);
+      const undone = G.home.wall === 2;
+      await key('ArrowDown'); await key('ArrowDown'); await key('Enter'); await mash(idle, 80);   // Leave
+      ok('The front door leads into your house: rest, decorate (Enter keeps it, the Menu button undoes it), then back outside', inside && rested && dec && kept && undone && !stack.some(q => q instanceof HomeScreen) && G.map === 'pawsville' && G.x === HOME.x && G.y === HOME.y);
+      G.party = keepParty; G.home = home0; G.chestOpen = open0; }
     // Holiday event: the Santa Hat in the shop, Cranberries in chests, a reindeer befriended with them; afterwards the hat and the reindeer stay and the berries are gone.
     { const keepParty = G.party, keepPen = G.pen.slice(), keepBag = Object.assign({}, G.bag), flags0 = Object.assign({}, G.flags), coins0 = G.coins, stats0 = Object.assign({}, G.stats), roll = Math.random, open0 = Object.assign({}, G.chestOpen), chests0 = Object.assign({}, G.chests);
       EVENT_FORCE = true; G.coins = 600; G.party = [createPet('buddy', 30, MAX_LV)];
