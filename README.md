@@ -74,13 +74,13 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 | Lettuce | rabbits, turtles, ducks |
 Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag marks the wild pet's favorites with a red ♥.
 
-**Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December.
+**Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December. Pawsville and Sunny Farm play **Jingle Bells** all month.
 
 **Christmas Day.** Play on December 25th and you're given one random baby pet (never a grown-up form), once each year.
 
 **New Year.** From January 1st to 5th the title screen wishes you a happy new year and invites you back for the next holiday event.
 
-**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. They're fast, and Boogie Bob is the fastest. You need at least 50 coins to dance.
+**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. They're fast, and Boogie Bob is the fastest. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
 **After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
 
@@ -110,7 +110,8 @@ Every sound in Pet Adventures is made on the spot by a tracker-style synthesizer
 
 **The style** is "math-rock chiptune": odd meters, polyrhythms and tapping arpeggios on retro sound chips.
 
-- **19 songs**, from a 3/4 music box in the Pet Clinic to a 9/8 + 8/8 + 7/8 battle theme.
+- **21 songs**, from a 3/4 music box in the Pet Clinic to a 9/8 + 8/8 + 7/8 battle theme.
+- **A Holiday Album.** In December, Pawsville and Sunny Farm play **Jingle Bells** in 7/8: sleigh bells and a 14-eighth bell cycle, a breakdown where the drums play 2/4 under the bells in 7, and a four-on-the-floor disco chorus. The dance floor has its own song all year, **Pawsville Disco**, an original dance piece in the same 7/8 framework. It plays only while you stand on the floor or dance.
 - **Polymeter built in.** Each instrument loops at its own length, so a 5-step riff drifts against an 8-step drum beat and locks back in on schedule.
 - **Three sound styles**, switchable any time in the Jukebox:
 
@@ -138,7 +139,7 @@ Every sound in Pet Adventures is made on the spot by a tracker-style synthesizer
 | Key | Jukebox action |
 | --- | --- |
 | W / S | Choose a song |
-| Enter | Play it |
+| Enter | Play it (on the last row: open the next album, such as the **Holiday Album**) |
 | A / D | Switch sound style (on "Main Theme - Theme 1": jump between its sections A–F) |
 | T | Switch the main theme and hear every song change its quotes |
 | N | Music on/off |

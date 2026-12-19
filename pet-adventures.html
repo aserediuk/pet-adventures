@@ -3212,7 +3212,7 @@ const THEME_URL = (() => { try { const m = /[?&]theme=(theme[12])(?:&|$)/.exec(l
 let activeThemeKey = 'theme1', storedTheme = null;
 function activeTheme() { return MainThemes[activeThemeKey]; }
 function themeSong(name) { return activeTheme().songs[name] || name; }
-function logicalSongs() { return Object.keys(SONGS).filter(n => SONGS[n].only !== 'theme1'); }
+function logicalSongs() { return Object.keys(SONGS).filter(n => SONGS[n].only !== 'theme1' && !SONGS[n].album); }   // the main soundtrack (album songs are extras)
 // One quote of the theme: its root note under each theme, and (optionally) a variant of the intervals.
 const MINOR2 = MainThemes.theme1.minor;
 const Q = (root1, root2, iv1, iv2) => ({ root: { theme2: root1, theme1: root2 }, iv: { theme2: iv1, theme1: iv2 } });
@@ -3533,6 +3533,154 @@ SONGS.title.echo = 0.35; SONGS.woods.echo = 0.4; SONGS.interior.echo = 0.35;   /
       ] },
     } };
 }
+// ---- Holiday Album: extra songs outside the main soundtrack ----
+// `album` keeps a song out of logicalSongs(): it is not in the Jukebox's main list, not in the Theme 2 golden dump
+// (tests/golden/theme2-events.json) and does not have to quote the main theme. Both songs here share one framework:
+// the eighth note is the step, 7/8 bars pair up into a 14-eighth cycle, and every part is a multiple of 14 steps long,
+// so loops of 2, 4, 7, 14 and 28 steps all meet again at the end of each part.
+const ALBUMS = [{ key: '', name: 'Soundtrack' }, { key: 'holiday', name: 'Holiday Album' }];
+function albumSongs(key) { return Object.keys(SONGS).filter(n => SONGS[n].album === key); }
+{
+  const rep = (s, n) => new Array(n).fill(s).join(' ');
+  const bars = (table, chords) => chords.split(' ').map(c => table[c]).join(' | ');
+  const REST7 = rep('.', 7);
+  const SLEIGH = o => L('noise', '>h h >h h >h h h', 7, Object.assign({ label: 'BELLS' }, o));   // sleigh bells: one 7/8 bar (2+2+3), whatever the drums do
+  // JINGLE BELLS (James Pierpont, 1857; public domain), arranged in 7/8: every 4/4 bar of the tune loses its last eighth.
+  const bass7 = { C: 'C3 . G2 . C3 . G2', F: 'F2 . C3 . F2 . A2', G: 'G2 . D3 . G2 . B2', D: 'D3 . A2 . D3 . F#2', A: 'A2 . E3 . A2 . A2' };
+  const octs = (n, steps) => rep(n + '2 ' + n + '3', steps / 2);   // disco bass: octave jumps on every eighth
+  const ring = '>G5 C6 E6 C6 G5 C6 D6 | G5 C6 E6 C6 D6 C6 G5';     // the 14-eighth bell cycle (C D E G fits every chord of the tune)
+  const ring7 = ring.split(' | ')[0];
+  const head7 = 'E5 . E5 . E5- . . | E5 . E5 . E5- . . | E5 . G5 . C5 . D5 | E5- . . . . . . | F5 . F5 . F5 . F5 | F5 . E5 . E5 E5 E5';   // "Jingle bells, jingle bells, jingle all the way. Oh what fun it is to ride in a"
+  // The same tune in straight 4/4 for the disco half. Each long note is cut to a half note, so a phrase is 28 eighths:
+  // 3 1/2 bars of 4/4, and also exactly 4 bars of 7/8.
+  const head8 = 'E5 . E5 . E5- . . . | E5 . E5 . E5- . . . | E5 . G5 . C5- . . D5 | E5- . . . | F5 . F5 . F5- . . F5 | F5 . E5 . E5 . E5 E5';
+  const disco8 = (bassTail, leadTail, chirps) => ({ bars: 7, barSteps: 8, meter: '4/4 four-on-the-floor, bells in 7 (D major)', layers: [
+    L('noise', 'k h x h', 4),   // kick on every quarter note, snare on 2 and 4, off-beat hats
+    SLEIGH(),
+    L('tri', [octs('C', 28), octs('F', 8), octs('C', 8), bassTail].join(' | '), 56, { tr: 2 }),
+    L('p2', ring7, 7, { tr: 2, gate: 0.5 }),   // 7 eighths against the 4/4 bar: back on the bar line after 7 bars
+    L('p1', head8 + ' | ' + leadTail, 56, { tr: 2 }),
+  ].concat(chirps ? [L('chirp', chirps, 56)] : []) });
+  SONGS.jinglebells = {
+    title: 'Jingle Bells', bpm: 132, spb: 2, barSteps: 7, meter: '7/8 (2+2+3) in a 14-eighth cycle; then a 4/4 disco beat under bells in 7',
+    long: true, album: 'holiday',
+    form: 'I A1 A2 V1 V2 B D1 D2',
+    parts: {
+      // I. OPENING (4 bars of 7/8): sleigh bells and the 14-eighth bell cycle; bass and drums walk in.
+      I: { bars: 4, layers: [
+        L('noise', [REST7, REST7, REST7, 'k . s . k s s'].join(' | '), 28),
+        SLEIGH(),
+        L('tri', [REST7, REST7, 'C3- . . . . . .', 'G2- . . . G2 . B2'].join(' | '), 28),
+        L('p2', ring, 14),
+      ] },
+      // A. CHORUS in 7/8 (16 bars).
+      A1: { bars: 8, layers: [
+        L('noise', '>k . s . k . g | k . s . k s g', 14),
+        SLEIGH(),
+        L('tri', bars(bass7, 'C C C C F C D G'), 56),
+        L('p2', ring, 14),
+        L('p1', head7 + ' | E5 . D5 . D5 . E5 | D5- . . . G5- . .', 56),
+      ] },
+      A2: { bars: 8, layers: [
+        L('noise', '>k . s . k . g | k . s . k s g', 14),
+        SLEIGH(),
+        L('tri', bars(bass7, 'C C C C F C G C'), 56),
+        L('p2', ring, 14),
+        L('p1', head7 + ' | G5 . G5 . F5 . D5 | C5- . . . . . .', 56),
+      ] },
+      // V. VERSE in 7/8 (16 bars): lighter drums, a sparser bell.
+      V1: { bars: 8, layers: [
+        L('noise', '>k . . . s . . | k . . . s . g', 14),
+        SLEIGH(),
+        L('tri', bars(bass7, 'C C C F F G G C'), 56),
+        L('p2', 'G5 . C6 . G5 . . | G5 . D6 . C6 . .', 14),
+        L('p1', 'G4 . E5 . D5 . C5 | G4- . . . . G4 G4 | G4 . E5 . D5 . C5 | A4- . . . . . . | A4 . F5 . E5 . D5 | B4- . . . . . . | G5 . G5 . F5 . D5 | E5- . . . . . .', 56),
+      ] },
+      V2: { bars: 8, layers: [
+        L('noise', '>k . . . s . . | k . . . s . g', 14),
+        SLEIGH(),
+        L('tri', bars(bass7, 'C C C F F C G C'), 56),
+        L('p2', 'G5 . C6 . G5 . . | G5 . D6 . C6 . .', 14),
+        L('p1', 'G4 . E5 . D5 . C5 | G4- . . . . . . | G4 . E5 . D5 . C5 | A4- . . . . . A4 | A4 . F5 . E5 . D5 | G5 . G5 . G5 . G5 | A5 . G5 . F5 . D5 | C5- . . . . . .', 56),
+      ] },
+      // B. BREAKDOWN (4 bars of 7/8 = 7 bars of 2/4): kick and snare play plain 2/4 under the bells and bass in 7.
+      // They meet again on the last bar line, where a snare fill and an A chord lift the song up to D.
+      B: { bars: 4, meter: '7/8 bells and bass over drums in 2/4', layers: [
+        L('noise', rep('k . s .', 5) + ' k . s s >s s >s >s', 28),
+        SLEIGH(),
+        L('tri', bars(bass7, 'C C C A'), 28),
+        L('p2', ring, 14),
+        L('p1', ['E5 . E5 . E5- . .', REST7, 'E5 . E5 . E5- . .', 'G5- . . . . . .'].join(' | '), 28),
+      ] },
+      // D. DISCO CHORUS (2 x 7 bars of 4/4, up a step in D): four-on-the-floor, octave bass, the tune in straight 4/4,
+      // and the bells still looping in 7. Everything lines up again at the end of each part.
+      D1: disco8([octs('D', 8), octs('G', 4)].join(' | '), 'E5 . D5 . D5 . E5 . | D5- . G5- .'),
+      D2: disco8([octs('G', 8), octs('C', 4)].join(' | '), 'G5 . G5 . F5 . D5 . | C5- . . .', rep('.', 25) + ' y . . ' + rep('.', 25) + ' q . m'),
+    },
+  };
+  // PAWSVILLE DISCO: an original dance piece in the same 7/8 framework (A minor: Am F C G, one chord per 7/8 bar).
+  // It plays only on the dance floor in Pawsville and during a dance-off.
+  const riff = 'E5 . A5 G5 . E5 D5';   // one 7/8 bar; A C D E G fits all four chords
+  const riff14 = riff + ' | E5 . A5 G5 . C6 A5';
+  const hook = ['A5 . C6 . B5 . G5 | A5- . . . . E5 G5 | G5 . C6 . B5 . G5 | D6- . . . . . .',
+    'A5 . C6 . B5 . G5 | A5- . . . . C6 D6 | E6 . D6 . C6 . G5 | B5- . . . D6 . .'];
+  const anthem = 'E6- . . . D6 . C6 | A5- . . . . C6 . | E6- . . . D6 . C6 | D6- . . . B5 . . | E6- . . . D6 . C6 | A5- . . . C6 . D6 | E6 . G6 . E6 . D6 | B5- . . . . . .';
+  const longBass = 'A2- . . . . . . | F2- . . . . . . | C3- . . . . . . | ';
+  const DROP = '4/4 four-on-the-floor over chords and a riff in 7';
+  SONGS.disco = {
+    title: 'Pawsville Disco', bpm: 126, spb: 2, barSteps: 7, meter: '7/8 riff in a 14-eighth cycle under a four-on-the-floor kick (A minor)',
+    long: true, album: 'holiday',
+    form: 'I A B C D E',
+    parts: {
+      // I. INTRO (4 bars of 7/8): the riff's 14-eighth cycle with tremolo, hats, and a bass that wakes up.
+      I: { bars: 4, layers: [
+        L('noise', 'k . . h . h . | . . . h . h h', 14),
+        L('tri', [REST7, REST7, 'F2- . . . . . .', 'G2- . . . G2 . G2'].join(' | '), 28),
+        L('p2', riff14, 14, { trem: true }),
+      ] },
+      // A. GROOVE (8 bars of 7/8): drums and bass in 7, the hook on top.
+      A: { bars: 8, layers: [
+        L('noise', '>k h . s h k h | k h k s h . h', 14),
+        L('tri', 'A2 . A2 . E3 A2 . | F2 . F2 . C3 F2 . | C3 . C3 . G2 C3 . | G2 . G2 . D3 G2 B2', 28),
+        L('p2', riff, 7, { gate: 0.5 }),
+        L('p1', hook.join(' | '), 56),
+      ] },
+      // B. BUILD-UP (4 bars of 7/8): the kick starts its steady quarter notes (7 kicks to every 2 bars), the lead climbs,
+      // and a snare roll leads into the drop.
+      B: { bars: 4, meter: '7/8 with the kick in 2/4', layers: [
+        L('noise', rep('k .', 7) + ' ' + rep('x .', 4) + ' x s x s >x >s', 28),
+        L('tri', longBass + 'G2- . . . G2 G2 G2', 28),
+        L('p2', riff, 7, { gate: 0.5 }),
+        L('p1', 'E5- . . . . . . | A5- . . . . . . | C6- . . . . . . | D6- . . . E6 . .', 28),
+      ] },
+      // C. DROP (7 bars of 4/4 = 8 bars of 7/8): kick on every quarter, snare on 2 and 4, off-beat hats. The bass plays
+      // only between the kicks, which makes the beat pump. Chords and riff stay in 7 and meet the kick every 28 eighths.
+      C: { bars: 7, barSteps: 8, meter: DROP, layers: [
+        L('noise', 'k h x h', 4),
+        L('tri', '. A2 . A2 . A2 . | F2 . F2 . F2 . F2 | . C3 . C3 . C3 . | G2 . G2 . G2 . G2', 28),
+        L('p2', riff, 7, { gate: 0.5 }),
+        L('p1', anthem, 56),
+        L('chirp', rep('.', 26) + ' y . ' + rep('.', 26) + ' q .', 56),
+      ] },
+      // D. BREAKDOWN (4 bars of 7/8): the riff with tremolo and the hook an octave down; then drums in 2/4 build back up.
+      D: { bars: 4, meter: '7/8, then drums in 2/4', layers: [
+        L('noise', 'h . . h . h . | h . . h . h . | k . s . k . s . k s k s >s >s', 28),
+        L('tri', longBass + 'G2- . . . . . .', 28),
+        L('p2', riff14, 14, { trem: true }),
+        L('p1', hook[0], 28, { tr: -12 }),
+        L('chirp', '. . . . . m . | . . . . . . . | . . . . . y . | . . . . . . .', 28),
+      ] },
+      // E. SECOND DROP (7 bars of 4/4): the hook over the dance beat, the bass now jumping octaves.
+      E: { bars: 7, barSteps: 8, meter: DROP, layers: [
+        L('noise', 'k h x h', 4),
+        L('tri', '. A2 . A3 . A2 . | F2 . F3 . F2 . F3 | . C3 . C4 . C3 . | G2 . G3 . G2 . G3', 28),
+        L('p2', riff, 7, { gate: 0.5 }),
+        L('p1', hook.join(' | '), 56),
+        L('chirp', rep('.', 12) + ' q . ' + rep('.', 26) + ' m . ' + rep('.', 10) + ' y q . .', 56),
+      ] },
+    },
+  };
+}
 const PAD_SONGS = ['title', 'town', 'interior', 'win'];
 const MUSIC_ALIAS = { hero: 'title', trainer: 'battle', boss: 'champion' };
 const QUARTER_TONE_SONGS = ['woods', 'champion', 'championK'];
@@ -3657,7 +3805,7 @@ function compileSong(name) {
     parts[k] = { len: p.bars * barSteps, bars: p.bars, barSteps, meter: p.meter || s.meter, echo: p.echo,
       layers: p.layers.map(l => Object.assign({}, l, { ev: compileLayer(l).ev })) };
   }
-  if (activeTheme().signature && !s.only && !s.oneShot) addSignature(parts);
+  if (activeTheme().signature && !s.only && !s.oneShot && !s.album) addSignature(parts);
   const trem = Object.values(s.parts).some(pt => pt.layers.some(l => l.trem));
   return (compiledSongs[key] = { name, title: s.title, bpm: s.bpm, sd: 60 / s.bpm / s.spb, oneShot: !!s.oneShot, echo: s.echo || 0, form: s.form.split(' '), parts, trem, long: !!s.long });
 }
@@ -3822,9 +3970,9 @@ const STYLE_ORDER = ['8bit', 'mix', '16bit'];
 // Loudness trims, measured by rendering every song in every style offline (#view=loudness) so that
 // all songs and styles play at the same level. Re-measure after changing voices or song data.
 const SONG_TRIM = {
-  '8bit': { title: 0.962, town: 0.984, meadow: 0.907, woods: 0.796, interior: 1.694, battle: 0.813, champion: 0.832, victory: 1.015, marsh: 0.883, peak: 1.194, win: 1.023, lab: 1.243, desert: 1.135, jungle: 1.0, gizmo: 1.025, titleK: 0.948, winK: 0.873, championK: 0.842, victoryK: 1.032 },
-  'mix': { title: 0.971, town: 1.0, meadow: 0.881, woods: 0.817, interior: 1.656, battle: 0.823, champion: 0.808, victory: 0.942, marsh: 0.85, peak: 1.325, win: 1.065, lab: 1.279, desert: 1.19, jungle: 1.022, gizmo: 1.034, titleK: 0.927, winK: 0.847, championK: 0.83, victoryK: 0.95 },
-  '16bit': { title: 0.795, town: 0.881, meadow: 0.78, woods: 0.778, interior: 1.225, battle: 0.733, champion: 0.745, victory: 0.755, marsh: 0.788, peak: 1.09, win: 0.907, lab: 1.113, desert: 1.0, jungle: 0.887, gizmo: 0.913, titleK: 0.808, winK: 0.742, championK: 0.734, victoryK: 0.802 },
+  '8bit': { title: 0.962, town: 0.984, meadow: 0.907, woods: 0.796, interior: 1.694, battle: 0.813, champion: 0.832, victory: 1.015, marsh: 0.883, peak: 1.194, win: 1.023, lab: 1.243, desert: 1.135, jungle: 1.0, gizmo: 1.025, titleK: 0.948, winK: 0.873, championK: 0.842, victoryK: 1.032, jinglebells: 0.987, disco: 0.927 },
+  'mix': { title: 0.971, town: 1.0, meadow: 0.881, woods: 0.817, interior: 1.656, battle: 0.823, champion: 0.808, victory: 0.942, marsh: 0.85, peak: 1.325, win: 1.065, lab: 1.279, desert: 1.19, jungle: 1.022, gizmo: 1.034, titleK: 0.927, winK: 0.847, championK: 0.83, victoryK: 0.95, jinglebells: 1.0, disco: 0.982 },
+  '16bit': { title: 0.795, town: 0.881, meadow: 0.78, woods: 0.778, interior: 1.225, battle: 0.733, champion: 0.745, victory: 0.755, marsh: 0.788, peak: 1.09, win: 0.907, lab: 1.113, desert: 1.0, jungle: 0.887, gizmo: 0.913, titleK: 0.808, winK: 0.742, championK: 0.734, victoryK: 0.802, jinglebells: 0.879, disco: 0.804 },
 };
 function songTrim(name) { return (SONG_TRIM[MUS.style] || {})[name] || 1; }
 // Stereo placement (scaled by the style's width; 8-bit stays mono): arp left, lead slightly right,
@@ -4113,6 +4261,14 @@ function musicTick() {
   pruneNodeList(now);
 }
 function startMusicEngine() { if (!MUS.timer) MUS.timer = setInterval(musicTick, 25); }
+// The song for where the hero stands: the disco song on the dance floor (all year), Jingle Bells in Pawsville and
+// on Sunny Farm in December, and otherwise the map's own song.
+function onDanceFloor() { return !!G && world.map === MAPS[DISCO.map] && G.x >= DISCO.x && G.x < DISCO.x + DISCO.w && G.y >= DISCO.y && G.y < DISCO.y + DISCO.h; }
+function mapMusic() {
+  const m = world.map;
+  if (onDanceFloor()) return 'disco';
+  return m.music === 'town' && eventOn() ? 'jinglebells' : m.music;
+}
 function playMusic(name, opts = {}) {
   name = MUSIC_ALIAS[name] || name;
   MUS.want = name;
@@ -4153,18 +4309,31 @@ function songSections(song) {
   out.bars = bar;
   return out;
 }
+// The Jukebox rows of an album: its songs, then one row that opens the next album. The soundtrack lists the two main
+// themes first (always played as written), then every other song (which follows the active theme).
+function jukeboxRows(a) {
+  return (a ? albumSongs(ALBUMS[a].key) : ['titleK', 'title'].concat(logicalSongs().filter(n => n !== 'title'))).concat(['>album']);
+}
 class MusicRoomScreen {
   constructor(resolve) {
     this.opaque = true; this.i = 0; this.t = 0; this.resolve = resolve || null;
-    // The two main themes first (always played as written), then every other song (which follows the active theme).
-    this.names = ['titleK', 'title'].concat(logicalSongs().filter(n => n !== 'title'));
+    // Opens on the album of the song that is playing (the Holiday Album in a December town), else on the soundtrack.
+    const cur = MUS.cur && SONGS[MUS.cur.name];
+    this.openAlbum(cur && cur.album ? ALBUMS.findIndex(a => a.key === cur.album) : 0);
   }
-  raw(k) { return k < 2; }
+  // One page per album. Each page ends with a row that opens the next album.
+  openAlbum(a) { this.album = Math.max(0, a) % ALBUMS.length; this.names = jukeboxRows(this.album); this.i = 0; }
+  nextAlbum() { return ALBUMS[(this.album + 1) % ALBUMS.length]; }
+  isLink(k) { return k === this.names.length - 1; }
+  raw(k) { return this.album === 0 && k < 2; }
   songName(k) { return this.raw(k) ? this.names[k] : themeSong(this.names[k]); }
-  rowOf(pl) { return !pl ? -1 : pl.name === 'titleK' ? 0 : pl.name === 'title' ? 1 : this.names.indexOf(pl.req ? pl.req.name : pl.name); }
-  play(k, opts) { playMusic(this.names[k], Object.assign({ cut: true, restart: true, raw: this.raw(k) }, opts)); }
+  rowOf(pl) { return !pl ? -1 : this.album ? this.names.indexOf(pl.name) : pl.name === 'titleK' ? 0 : pl.name === 'title' ? 1 : this.names.indexOf(pl.req ? pl.req.name : pl.name); }
+  play(k, opts) {
+    if (this.isLink(k)) { this.openAlbum(this.album + 1); sfx('confirm'); return; }
+    playMusic(this.names[k], Object.assign({ cut: true, restart: true, raw: this.raw(k) }, opts));
+  }
   pos(pl) { const now = Snd.ac ? Snd.ac.currentTime : 0; let pos = null; for (const e of pl.log) if (e.t <= now) pos = e; return pos; }
-  onSections() { return this.names[this.i] === 'titleK'; }
+  onSections() { return this.album === 0 && this.names[this.i] === 'titleK'; }
   jumpSection(dir) {
     const secs = songSections(compileSong('titleK')), pl = MUS.cur && MUS.cur.name === 'titleK' ? MUS.cur : null;
     let k = 0;
@@ -4189,7 +4358,7 @@ class MusicRoomScreen {
       else if (a === 'back') {
         sfx('cancel');
         pop(this);
-        if (this.resolve) { if (world.map) playMusic(world.map.music); this.resolve(); }   // opened from the pause menu
+        if (this.resolve) { if (world.map) playMusic(mapMusic()); this.resolve(); }   // opened from the pause menu
         else { stopMusic(); push(new TitleScreen()); }                                   // opened with #music
         return;
       }
@@ -4197,16 +4366,27 @@ class MusicRoomScreen {
   }
   draw() {
     ctx.fillStyle = '#14121e'; ctx.fillRect(0, 0, W, H);
-    drawText(this.resolve ? 'JUKEBOX' : 'MUSIC ROOM', 8, 6, '#ffd84a', 2);
-    drawText(MUS.musicOn ? '' : '(music is off - press N)', 150, 14, COL.red);
+    drawText(this.album ? ALBUMS[this.album].name.toUpperCase() : this.resolve ? 'JUKEBOX' : 'MUSIC ROOM', 8, 6, '#ffd84a', 2);
+    drawText(MUS.musicOn ? '' : '(music is off - press N)', this.album ? 170 : 150, 14, COL.red);
     const playRow = this.rowOf(MUS.cur);
     this.names.forEach((n, k) => {
       const y = MR_TOP + k * MR_ROW, sel = k === this.i, playing = k === playRow;
       if (sel) { ctx.fillStyle = '#3b3b6d'; ctx.fillRect(4, y - 2, MR_X - 20, MR_ROW); }
-      drawText((playing ? '♪' : ' ') + ' ' + SONGS[this.songName(k)].title, 10, y, playing ? '#7dff9a' : sel ? COL.white : COL.dim);
+      if (this.isLink(k)) drawText('> ' + this.nextAlbum().name, 10, y, sel ? '#ffd84a' : '#b89a3a');
+      else drawText((playing ? '♪' : ' ') + ' ' + SONGS[this.songName(k)].title, 10, y, playing ? '#7dff9a' : sel ? COL.white : COL.dim);
     });
-    const s = SONGS[this.songName(this.i)];
     box(MR_X - 10, 24, 438 - MR_X, 202, '#1d1b2e');
+    if (this.isLink(this.i)) {   // the album row: what is on the other album
+      const al = this.nextAlbum(), list = jukeboxRows(ALBUMS.indexOf(al)).slice(0, -1);
+      drawText(al.name, MR_X, 32, COL.white);
+      drawText(list.length + ' songs', MR_X, 44, COL.barText);
+      drawText('Press Enter to open.', MR_X, 60, COL.dim);
+      if (al.key) list.slice(0, 12).forEach((n, k) => drawText('♪ ' + SONGS[n].title, MR_X, 78 + k * MR_ROW, '#8fd3ff'));
+      drawTextR('Theme: ' + activeTheme().name + (touchUI ? '' : '  (T)'), 420, 3, '#7dff9a');
+      drawTextR('Sound: < ' + STYLES[MUS.style].name + ' >', 420, 13, '#ffd84a');
+      return;
+    }
+    const s = SONGS[this.songName(this.i)];
     drawText(s.title, MR_X, 32, COL.white);
     drawTextR('Theme: ' + activeTheme().name + (touchUI ? '' : '  (T)'), 420, 3, '#7dff9a');
     drawTextR('Sound: < ' + STYLES[MUS.style].name + ' >', 420, 13, '#ffd84a');
@@ -4239,7 +4419,7 @@ class MusicRoomScreen {
     else if (x > 280 && y < 12) this.nextTheme();
     else if (x > 280 && y < 24) this.nextStyle(1);
   }
-  hint() { return 'W/S song  Enter play  A/D ' + (this.onSections() ? 'section' : 'sound') + '  T theme  ' + hintKeys() + ' ' + (this.resolve ? 'back' : 'title') + '  N music'; }
+  hint() { return 'W/S song  Enter ' + (this.isLink(this.i) ? 'open' : 'play') + '  A/D ' + (this.onSections() ? 'section' : 'sound') + '  T theme  ' + hintKeys() + ' ' + (this.resolve ? 'back' : 'title') + '  N music'; }
 }
 
 // ---------------------------------------------------------------------
@@ -5980,7 +6160,7 @@ function enterMap(id, x, y, dir) {
   world.moving = false; world.mt = 0; world.turnDelay = 0; world.npcDir = {};
   world.banner = 150; world.sinceBattle = 0;
   updateCamera(true);
-  playMusic(m.music);
+  playMusic(mapMusic());
 }
 function playerPixel() {
   if (world.moving) {
@@ -6044,6 +6224,7 @@ function onStep() {
   G.stats.steps++;
   world.sinceBattle++;
   const m = world.map;
+  if (m === MAPS[DISCO.map]) playMusic(mapMusic());   // stepping onto or off the dance floor (no change if it is the same song)
   const ex = exitAt(m, G.x, G.y);
   if (ex) {
     runScript(async () => {
@@ -6377,7 +6558,9 @@ async function danceOff(npc) {
   if (G.coins < DANCE.stake) { await say('A dance-off costs ' + DANCE.stake + ' coins if you lose, so come back when you have at least ' + DANCE.stake + '!', npc.name); return; }
   await say('Dance-off! For one minute, press V (the Emote button) as fast as you can. Whoever dances more wins. Win and you get ' + DANCE.stake + ' coins; lose and you pay ' + DANCE.stake + '.');
   if (!await yesNo('Dance against ' + npc.name + '?')) { await say('Come back when you feel the groove!', npc.name); return; }
+  playMusic('disco');
   const r = await new Promise(res => push(new DanceOffScreen(npc, res)));
+  playMusic(mapMusic());
   if (r.me > r.them) { G.coins += DANCE.stake; sfx('levelUp'); await say('You danced ' + r.me + ' moves to ' + r.them + '. You win ' + DANCE.stake + ' coins!'); await say('No way! You have the fastest feet in Pawsville!', npc.name); }
   else if (r.me < r.them) { G.coins = Math.max(0, G.coins - DANCE.stake); sfx('catchFail'); await say('You danced ' + r.me + ' moves to ' + r.them + '. ' + npc.name + ' wins, and you pay ' + DANCE.stake + ' coins.'); await say('Better luck next time! Keep practising those moves.', npc.name); }
   else await say('It\'s a tie, ' + r.me + ' to ' + r.them + '! Nobody wins any coins.');
@@ -6587,7 +6770,7 @@ async function enterBuilding(door) {
     if (door.kind === 'clinic') await clinicScript(); else await shopScript();
     await fadeTo(1, 10);
     pop(bg);
-    playMusic(world.map.music);
+    playMusic(mapMusic());
   }
   // Step back outside, in front of the door.
   G.y = door.y + 1; G.x = door.x; G.dir = 'down';
@@ -7665,7 +7848,7 @@ async function showWin() {
   await p;
   await fadeTo(1, 15);
   await fadeTo(0, 15);
-  playMusic(world.map.music);
+  playMusic(mapMusic());
 }
 
 // ---------------------------------------------------------------------
@@ -8055,7 +8238,7 @@ async function startBattle(o) {
   pop(B);
   world.sinceBattle = 0;
   if (result === 'lose') { await blackout(); return result; }
-  playMusic(world.map.music);
+  playMusic(mapMusic());
   updateCamera(true);
   await fadeTo(0, 14);
   await afterBattle();
@@ -8667,6 +8850,78 @@ function runSelfTest() {
     activeThemeKey = keep.theme; storedTheme = keep.stored; MUS.players = keep.players; MUS.cur = keep.cur;
   }
   check('Main Theme 1: sections A-F match the plan, bends land in tune, the 7-against-8 riff realigns, themes switch cleanly', !t2Err.length, t2Err.slice(0, 4).join('; '));
+  // Holiday Album: Jingle Bells and the disco song. Extras: not in the soundtrack list or the Theme 2 golden dump.
+  { const aErr = [], keep = { theme: activeThemeKey, map: world.map, g: G, ev: EVENT_FORCE };
+    const semis = evs => evs.filter(Boolean).map(e => Math.round(12 * Math.log2(e.f / 440)));
+    const layerOf = (pt, voice, n) => pt.layers.find(l => l.voice === voice && (!n || l.ev.length === n));
+    const kickOn = (pt, step) => { const l = layerOf(pt, 'noise'), e = l.ev[step % l.ev.length]; return !!e && (e.drum === 'k' || e.drum === 'x'); };
+    const fourOnFloor = pt => pt.barSteps === 8 && Array.from({ length: pt.len }, (_, i) => kickOn(pt, i) === (i % 2 === 0)).every(Boolean);
+    const extras = albumSongs('holiday'), dump = {};
+    if (extras.join() !== 'jinglebells,disco') aErr.push('album is ' + extras);
+    if (logicalSongs().some(n => SONGS[n].album) || extras.some(n => logicalSongs().includes(n) || MainThemes.theme1.songs[n])) aErr.push('album songs leak into the soundtrack');
+    for (const tk in MainThemes) { activeThemeKey = tk;
+      for (const name of extras) {
+        const src = SONGS[name], song = compileSong(name);
+        for (const pk of song.form) {
+          const pt = song.parts[pk], raw = src.parts[pk];
+          if (!pt) { aErr.push(name + ' form uses missing part ' + pk); continue; }
+          if (pt.len % 14 || pt.bars > 8) aErr.push(name + '.' + pk + ' is not a whole number of 14-eighth cycles');
+          if (pt.layers.length > 7 || pt.layers.some(l => l.sig)) aErr.push(name + '.' + pk + ' layers');
+          if (!pt.layers.some(l => l.voice === 'noise')) aErr.push(name + '.' + pk + ' has no drums');
+          raw.layers.forEach(l => {
+            const c = compileLayer(l);
+            c.errors.forEach(er => aErr.push(name + '.' + pk + '.' + l.voice + ': ' + er));
+            if (pt.len % l.loopLength) aErr.push(name + '.' + pk + '.' + l.voice + ' (loop of ' + l.loopLength + ') does not realign at the end of the part');
+            if (!VOICES.includes(l.voice) || l.voice === 'pad') aErr.push(name + '.' + pk + ' voice ' + l.voice);
+            c.ev.forEach(ev => { if (ev && ev.f !== undefined && (!Number.isFinite(ev.f) || ev.f < 60 || ev.f > 2200 || ev.quarter || ev.bend || ev.q)) aErr.push(name + '.' + pk + ' bad note'); });
+            if (l.voice === 'p1' && (l.duty || 0.25) > 0.25) aErr.push(name + ' lead is not a thin pulse');
+          });
+        }
+        const secsLong = song.form.reduce((a, k) => a + song.parts[k].len, 0) * song.sd;
+        if (secsLong < 55 || secsLong > 92) aErr.push(name + ' loop is ' + secsLong.toFixed(1) + ' s');
+        const flat = JSON.stringify(song.form.map(k => song.parts[k].layers.map(l => l.ev)));
+        if (dump[name] && dump[name] !== flat) aErr.push(name + ' differs between themes');
+        dump[name] = flat;
+      }
+    }
+    { const jb = compileSong('jinglebells'), P = jb.parts, open = P[jb.form[0]];
+      if (SONGS.jinglebells.barSteps !== 7 || open.barSteps !== 7 || !open.layers.some(l => l.ev.length === 14) || !open.layers.some(l => l.voice === 'noise' && l.ev.length === 7)) aErr.push('Jingle Bells does not open in 7/8 with a 14-eighth cycle');
+      const chorus = [7, 7, 7, 7, 7, 7, 7, 10, 3, 5, 7, 8, 8, 8, 8, 8, 7, 7, 7, 7];   // E E E, E E E, E G C D E, F F F F F E E E E (semitones above A4)
+      const tail = { A1: [7, 5, 5, 7, 5, 10], A2: [10, 10, 8, 5, 3], D1: [7, 5, 5, 7, 5, 10], D2: [10, 10, 8, 5, 3] };
+      for (const k in tail) { const l = layerOf(P[k], 'p1'), up = Math.round(12 * Math.log2(l.ev.find(Boolean).f / 440)) - 7 - (l.tr || 0);
+        if (semis(l.ev).map(x => x - (l.tr || 0) - up).join() !== chorus.concat(tail[k]).join() || up !== 0) aErr.push('Jingle Bells chorus melody in ' + k); }
+      if (P.D1.layers.find(l => l.voice === 'p1').tr !== 2) aErr.push('disco chorus is not up a step');
+      for (const k of ['D1', 'D2']) if (!fourOnFloor(P[k]) || !layerOf(P[k], 'p2', 7) || !layerOf(P[k], 'noise', 7)) aErr.push('Jingle Bells ' + k + ' is not four-on-the-floor under loops in 7');
+      const B = P.B; if (B.barSteps !== 7 || B.len !== 28 || !layerOf(B, 'tri') || !layerOf(B, 'noise', 7) || ![0, 4, 8, 12, 16].every(i => kickOn(B, i) && layerOf(B, 'noise', 28).ev[i + 2].drum === 's')) aErr.push('Jingle Bells breakdown is not 2/4 drums under 7/8');
+      const dc = compileSong('disco'), drops = dc.form.filter(k => fourOnFloor(dc.parts[k]));
+      if (SONGS.disco.barSteps !== 7 || !dc.parts[dc.form[0]].layers.some(l => l.ev.length === 14)) aErr.push('disco song does not open in 7/8 with a 14-eighth cycle');
+      if (drops.length < 2 || drops.some(k => !layerOf(dc.parts[k], 'p2', 7))) aErr.push('disco song has no four-on-the-floor drop over the riff in 7: ' + drops);
+      for (const k of drops) { const b = layerOf(dc.parts[k], 'tri'); if (b.ev.some((e, i) => e && i % 2 === 0)) aErr.push('disco bass lands on a kick in ' + k); }
+      for (const k of dc.form) { const l = layerOf(dc.parts[k], 'p1'), n = l ? semis(l.ev) : []; if (n.some((x, i) => i > 1 && x === n[i - 1] && x === n[i - 2])) aErr.push('disco lead repeats a note three times (too close to Jingle Bells)'); }
+    }
+    // Where the songs play: the disco song on the dance floor, Jingle Bells in the two "town" maps in December only.
+    G = newGame('mittens');
+    const at = (mapId, x, y, ev) => { world.map = MAPS[mapId]; G.x = x; G.y = y; EVENT_FORCE = ev; return mapMusic(); };
+    const fx = DISCO.x + 1, fy = DISCO.y + 1;
+    if (MAPS.pawsville.music !== 'town' || MAPS.farm.music !== 'town') aErr.push('town maps changed');
+    if (at('pawsville', fx, fy, false) !== 'disco' || at('pawsville', fx, fy, true) !== 'disco' || !onDanceFloor()) aErr.push('dance floor does not play the disco song');
+    if (at('pawsville', DISCO.x + DISCO.w - 1, DISCO.y + DISCO.h - 1, false) !== 'disco') aErr.push('dance floor corner');
+    for (const [x, y] of [[DISCO.x - 1, fy], [DISCO.x + DISCO.w, fy], [fx, DISCO.y - 1], [fx, DISCO.y + DISCO.h]]) {
+      if (at('pawsville', x, y, false) !== 'town') aErr.push('town song off the dance floor');
+      if (at('pawsville', x, y, true) !== 'jinglebells') aErr.push('no Jingle Bells in Pawsville in December');
+    }
+    if (at('farm', fx, fy, true) !== 'jinglebells' || at('farm', fx, fy, false) !== 'town') aErr.push('Sunny Farm holiday music');
+    for (const k in MAPS) if (MAPS[k].music !== 'town') for (const ev of [false, true]) if (at(k, fx, fy, ev) !== MAPS[k].music) aErr.push(k + ' music changed');
+    // Jukebox: the last row of each page opens the next album.
+    { const mr = new MusicRoomScreen(), n0 = mr.names.length;
+      if (mr.album !== 0 || n0 !== logicalSongs().length + 2 || mr.names.some(n => SONGS[n] && SONGS[n].album)) aErr.push('jukebox soundtrack page');
+      mr.i = n0 - 1; mr.play(mr.i);
+      if (mr.album !== 1 || mr.i !== 0 || mr.names.slice(0, -1).join() !== extras.join() || mr.raw(0) || mr.songName(0) !== 'jinglebells') aErr.push('jukebox Holiday Album page');
+      mr.play(mr.names.length - 1); if (mr.album !== 0 || mr.names.length !== n0) aErr.push('jukebox does not return to the soundtrack');
+    }
+    activeThemeKey = keep.theme; world.map = keep.map; G = keep.g; EVENT_FORCE = keep.ev;
+    check('Holiday Album: Jingle Bells opens in 7/8 (14-eighth cycle), every loop realigns at each part, both songs have a four-on-the-floor section, and they play in December towns and on the dance floor', !aErr.length, aErr.slice(0, 4).join('; '));
+  }
   // Scheduler: 10 simulated minutes on a fake clock, no drift, no late notes, no burst after a hidden tab.
   const schErr = [], savedMUS = { players: MUS.players, cur: MUS.cur };
   for (const name of ['woods', 'battle', 'champion', 'title']) {
@@ -8910,9 +9165,10 @@ function runSelfTest() {
   if (textW(CREDIT_LINE) > W - 4) uErr.push('title credit line too wide');
   for (const row of NAME_KEYS) if (row.length !== 10) uErr.push('keyboard row');
   if (NK.x0 + NK.w * 10 > W || NK.y0 + NK.h * 4 > HINT_Y) uErr.push('on-screen keyboard does not fit');
-  if (MR_TOP + logicalSongs().length * MR_ROW + FH + 2 > HINT_Y) uErr.push('jukebox song list runs into the hint bar');
+  ALBUMS.forEach((al, a) => { if (MR_TOP + (jukeboxRows(a).length - 1) * MR_ROW + FH + 2 > HINT_Y) uErr.push('jukebox song list runs into the hint bar: ' + al.name);
+    if (10 + textW('> ' + al.name) > MR_X - 14 || 8 + textW(al.name.toUpperCase(), 2) > 166) uErr.push('album name too wide: ' + al.name); });
   for (const k in SONGS) if (10 + textW('\u266A ' + SONGS[k].title) > MR_X - 14) uErr.push('jukebox title too wide: ' + SONGS[k].title);
-  for (const row of [0, 1]) { const mr = new MusicRoomScreen(); mr.i = row; hints.push(mr.hint()); }
+  for (const row of [0, 1]) { const mr = new MusicRoomScreen(); mr.i = row; hints.push(mr.hint()); mr.i = mr.names.length - 1; hints.push(mr.hint()); mr.openAlbum(1); hints.push(mr.hint()); }
   for (const h of hints) { if (textW(h) > W - 8) uErr.push('hint too long: ' + h); if (textW(touchHint(h)) > W - 8) uErr.push('touch hint too long: ' + h); }
   G = null;
   check('All UI text fits its box at 432x240 (longest dialog: ' + maxPages + ' pages)', !uErr.length, uErr.slice(0, 4).join('; '));
@@ -9082,7 +9338,7 @@ function devView(v) {
       for (const name in SONGS) {
         MUS.style = st;
         const song = compileSong(name), total = song.form.reduce((a, k) => a + song.parts[k].len, 0) * song.sd;
-        const sr = 44100, secs = song.oneShot ? total + 0.6 : SONGS[name].only ? total : Math.min(24, total), oc = new OfflineAudioContext(2, Math.ceil(sr * secs), sr);
+        const sr = 44100, secs = song.oneShot ? total + 0.6 : (SONGS[name].only || SONGS[name].album) ? total : Math.min(24, total), oc = new OfflineAudioContext(2, Math.ceil(sr * secs), sr);
         const chain = makeMusicChain(oc); chain.bus.connect(oc.destination);
         Snd.ac = oc; Snd.musicIn = chain.input; Snd.noiseBuf = makeNoiseBuffer(oc); NODES.list = [];
         Object.keys(pulseWaves).forEach(k => delete pulseWaves[k]);
@@ -9123,7 +9379,10 @@ function devView(v) {
     }
     out.push('done'); document.getElementById('testout').textContent = out.join('\n');
   }); }
-  else if (v === 'jukebox') { const s = push(new MusicRoomScreen()); audioUnlock(); s.i = s.names.indexOf('champion'); playMusic('champion', { cut: true }); }
+  else if (v === 'jukebox') {   // #view=jukebox[&song] : the Jukebox playing a song (default: Champion Battle), on that song's album page
+    const n = location.hash.split('&')[1], name = SONGS[n] ? n : 'champion', s = push(new MusicRoomScreen()); audioUnlock();
+    if (SONGS[name].album) s.openAlbum(ALBUMS.findIndex(a => a.key === SONGS[name].album));
+    s.i = Math.max(0, s.names.indexOf(name)); playMusic(name, { cut: true, raw: s.raw(s.i) }); }
   else if (v === 'pausemenu') { push(overworld); enterMap('pawsville', gx('pawsville', 12), gy('pawsville', 11), 'down'); world.banner = 0; runScript(pauseMenu); }
   else if (v === 'themeprobe') { const room = push(new MusicRoomScreen()); runScript(async () => {   // real Web Audio check of main Theme 1 and theme switching
     const out = []; const log = s => { out.push(s); document.getElementById('testout').textContent = out.join('\n'); };
@@ -9650,12 +9909,14 @@ async function runSmoke() {
       G.party = keepParty; G.pen = keepPen; G.flags = flags0; Object.assign(G.stats, stats0); }
     // Disco: a one-minute dance-off pressing V; win +50 coins, lose -50.
     { const coins0 = G.coins, dot = MAPS.pawsville.npcs.find(n => n.id === 'dot'), q = npcPos(dot);
+      let tune = true;
       const duel = async (mine) => {
         enterMap('pawsville', q.x, q.y + 1, 'up'); await wait(5);
         runScript(() => talkTo(dot));
         for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) { await key('Enter'); await wait(4); }
         await key('Enter'); await wait(4);                                                   // Yes
         const ds = topScreen(); if (!(ds instanceof DanceOffScreen)) return null;
+        if (MUS.want !== 'disco') tune = false;
         ds.t = DANCE.count * 60; await key('KeyV'); await key('KeyV');                         // V presses count
         const counted = ds.me === 2;
         ds.me = mine; ds.them = 300; ds.t = (DANCE.count + DANCE.secs) * 60 + 25; await wait(10);
@@ -9668,6 +9929,17 @@ async function runSmoke() {
       ok('Disco dance-off: V counts a move; winning pays 50 coins and losing costs 50', c1 && c2 && won && G.coins === 120);
       G.coins = 20; enterMap('pawsville', q.x, q.y + 1, 'up'); await wait(5); runScript(() => talkTo(dot)); await mash(idle, 40);
       ok('...and you need at least 50 coins to dance', G.coins === 20 && !stack.some(x => x instanceof DanceOffScreen));
+      // The disco song: on the dance floor and in the dance-off only; off the floor it is the town song (Jingle Bells in December).
+      { const fy = DISCO.y + DISCO.h - 1; let fx = DISCO.x; while (fx < DISCO.x + DISCO.w - 1 && !isWalkable(MAPS.pawsville, fx, fy + 1)) fx++;
+        enterMap('pawsville', fx, fy, 'down'); await wait(5); const onFloor = G.y === fy && MUS.want === 'disco';
+        for (let i = 0; i < 20 && G.y === fy; i++) { await key('KeyS', 4); await wait(12); }
+        const off = G.y === fy + 1 && MUS.want === 'town';
+        EVENT_FORCE = true; enterMap('pawsville', fx, fy + 1, 'up'); await wait(5); const dec = MUS.want === 'jinglebells';
+        for (let i = 0; i < 20 && G.y !== fy; i++) { await key('KeyW', 4); await wait(12); }
+        const back = G.y === fy && MUS.want === 'disco';
+        enterMap('meadow', MAPS.meadow.spawn.x, MAPS.meadow.spawn.y, 'down'); await wait(5); const meadow = MUS.want === 'meadow';
+        EVENT_FORCE = false;
+        ok('The disco song plays on the dance floor and in the dance-off; off the floor it is the town song (Jingle Bells in December)', tune && onFloor && off && dec && back && meadow); }
       G.coins = coins0; enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5); }
     // Titans: hidden until Dr. Gizmo is beaten; beat one and it joins you. The monkey takes four wins, and the whale is found by fishing.
     { const keepParty = G.party, keepPen = G.pen.slice(), keepBag = Object.assign({}, G.bag), flags0 = Object.assign({}, G.flags), stats0 = Object.assign({}, G.stats), coins0 = G.coins;

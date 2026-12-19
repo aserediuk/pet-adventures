@@ -180,7 +180,7 @@ Everything is synthesized with Web Audio; there are no audio files. The pieces, 
 - **Drum tokens:** `k` kick, `s` snare, `h` hat, `g` ghost, `r` rimshot, `x` kick + snare, `t`/`m`/`l` high/mid/low tom.
 - **Chirp tokens:** `y` yip, `m` mew, `q` squeak (pitch curves in `MainThemes.theme1.chirps`).
 - **Layer options:** `duty` (pulse width), `tr` (transpose in semitones), `gate` (note length as a fraction of a step), `trem` (route through the tremolo bus), `off` (start offset in steps, to carry a loop's position across parts), `q` (theme quotes).
-- `compileSong(name)` caches per theme (`name|theme`). `songEventDump()` lists every scheduled event.
+- `compileSong(name)` caches per theme (`name|theme`). `songEventDump()` lists every scheduled event of the soundtrack (`logicalSongs()`: no Theme-1-only songs, no album songs).
 
 ### Main themes
 
@@ -249,10 +249,21 @@ Sound effects (`SFX`, `tone`, `noise`) always stay 8-bit.
 - Quarter-tones (`+`, `/`) appear only in `QUARTER_TONE_SONGS`, are never held, and at most 1 per bar in Woods.
 - Every part has a kick or bass, unless it's marked `solo`.
 - Songs are 16–32 bars (unless `long`), with at most 7 voices and no repeated voice in a part.
+- These rules cover the soundtrack (`logicalSongs()`). Album songs have their own check ("Holiday Album"): notes parse, every part is a multiple of 14 steps, every loop divides its part, the Jingle Bells chorus notes, the four-on-the-floor parts, identical data under both themes, and the `mapMusic()` wiring.
 
 ### Jukebox (`MusicRoomScreen`)
 
-Rows: "Main Theme - Theme 2", "Main Theme - Theme 1" (both always as written), then every other song as the active theme plays it. A/D switches sound style, or jumps between sections when Theme 1's row is selected. T (or tapping the Theme label) switches the theme.
+One page per album (`ALBUMS`, `jukeboxRows(a)`). The soundtrack page lists "Main Theme - Theme 2", "Main Theme - Theme 1" (both always as written), then every other song as the active theme plays it. The last row of every page ("> Holiday Album", "> Soundtrack") opens the next album with Enter or a tap; the soundtrack page is full with that row (17 rows). The Jukebox opens on the album of the song that is playing. A/D switches sound style, or jumps between sections when Theme 1's row is selected. T (or tapping the Theme label) switches the theme. Preview: `#view=jukebox&jinglebells` (any song id).
+
+### Holiday Album (`album: 'holiday'`)
+
+Extra songs that are not part of the main soundtrack. **The `album` flag keeps a song out of `logicalSongs()`**, so it is not in the Theme 2 golden dump (`check_golden.py` fails on unexpected songs), not in the soundtrack page, gets no signature sounds and need not quote the main theme. It still needs a `SONG_TRIM` entry per style (`#view=loudness` measures album songs over their whole loop) and a title that fits the Jukebox list. To add a holiday song: add it to `SONGS` with `album: 'holiday'` in the album block (after the Theme 1 songs), then measure its trims. A new album is one more entry in `ALBUMS`.
+
+Both songs share one framework: step = eighth note, 7/8 bars paired into a **14-eighth cycle**, and every part a multiple of 14 steps (28 or 56), so loops of 4, 7, 14 and 28 steps all realign at each part's end. A 4/4 part is `barSteps: 8, bars: 7` (56 steps = 8 bars of 7/8). Both use two `noise` layers in places (drums plus `label: 'BELLS'`), which the engine allows; the soundtrack's "no repeated voice" rule does not apply to album songs.
+
+- **`jinglebells` ("Jingle Bells", public domain, 1857; 132 BPM, C major, 392 steps, about 89 s).** Form `I A1 A2 V1 V2 B D1 D2`: I, a 4-bar 7/8 opening (sleigh bells in 7, the 14-eighth bell cycle); A, the chorus in 7/8 (each 4/4 bar of the tune loses its last eighth); V, the verse in 7/8; B, a 4-bar breakdown with kick and snare in 2/4 under bells and bass in 7 (7 bars of 2/4 = 4 bars of 7/8), ending on an A chord; D, the chorus in straight 4/4 up a step in D (`tr: 2`) over a four-on-the-floor kick, with the bells and a 7-step arp still in 7. In D each long note is a half note, so a phrase is 28 eighths.
+- **`disco` ("Pawsville Disco", original; 126 BPM, A minor, Am F C G with one chord per 7 eighths, 252 steps, 60 s).** Form `I A B C D E`: intro, groove in 7/8, build-up (the kick starts quarter notes against 7/8), drop (four-on-the-floor; the bass plays only between kicks, which gives the pumping feel without a side-chain), breakdown, second drop. It must not quote Jingle Bells (the self-test rejects a note repeated three times in its lead).
+- **Where they play (`mapMusic()`):** the game asks `mapMusic()` instead of `world.map.music`. It returns `disco` while the hero stands on the dance floor (`onDanceFloor()`, the `DISCO` rect in Pawsville; all year), `jinglebells` for maps whose music is `town` (Pawsville, Sunny Farm) while `eventOn()`, else the map's song. `onStep` calls it in Pawsville, so stepping on or off the floor crossfades. `danceOff()` plays `disco` for the dance-off screen. The intro scenes still use `town`.
 
 ### User preferences
 
