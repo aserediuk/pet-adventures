@@ -5449,8 +5449,8 @@ const STORY = {
     'Your pets fought so hard for you... Maybe pets aren\'t for experiments. Maybe they\'re for... friendship?',
     'Ugh, that\'s so sweet I need to sit down. Fine! I\'ll let them all go.',
   ],
-  titans: ['News travels fast: giant pets called Titans have appeared at Sunny Farm, Pebble Canyon, Sunny Dunes, Parrot Jungle and Splash Lake!',
-    'Beat a Titan and it joins your team. Wild pets everywhere have grown stronger too, and your own pets can now grow all the way to Lv 100!'],
+  titans: ['Giant pets have appeared out of strange portals! Beat them and they join your team.',   // the user's words
+    'Look for them at Sunny Farm, Pebble Canyon, Sunny Dunes and Parrot Jungle, and fish for one at Splash Lake. Wild pets have grown stronger too, and your pets can now grow to Lv 100!'],
   cagesOpen: 'Click, click, click! Every cage pops open, and the pets dash home to their families!',
   gizmoPromise: 'Dr. Gizmo promises to use his science for good from now on. No more pet experiments!',
   gift: 'One little Kiwi from the cages won\'t leave your side. It wants to come with you!',
@@ -7127,6 +7127,17 @@ function drawDiscoFloor(X, Y, w, h) {
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(X + i * TS + 2, Y + j * TS + 2, TS - 6, 2);
   }
 }
+// A swirling purple portal, drawn behind a Titan (it came out of one).
+function drawPortal(x, y) {
+  const t = frame;
+  for (let r = 0; r < 5; r++) {   // rings, drawn row by row so the edges stay crisp pixels
+    ctx.fillStyle = ['#2c4a94', '#8f5cd6', '#cfa8f2', '#8f5cd6', '#f0689a'][r]; ctx.globalAlpha = 0.55 + r * 0.08;
+    const rx = 20 - r * 3.4, ry = Math.round(26 - r * 4.4);
+    for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); ctx.fillRect(Math.round(x) - w, Math.round(y) + dy, w * 2, 1); }
+  }
+  ctx.globalAlpha = 1;
+  for (let k = 0; k < 8; k++) { const a = t / 18 + k * 0.785, rr = 8 + ((t / 2 + k * 5) % 14); ctx.fillStyle = k % 2 ? '#fff29a' : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * rr * 0.8), Math.round(y + Math.sin(a) * rr), 2, 2); }   // sparks swirling around it
+}
 function drawWorld() {
   const m = world.map;
   const cx = Math.round(world.camX), cy = Math.round(world.camY);
@@ -7164,6 +7175,7 @@ function drawWorld() {
   } });
   for (const n of m.npcs) { const q = npcPos(n); things.push({ y: q.y, cx: q.x * TS - cx, cy: q.y * TS - cy, draw: () => {
     const d = world.npcDir[n.id] || q.dir;
+    if (n.titan) drawPortal(q.x * TS - cx + 8, q.y * TS - cy - 2);   // the strange portal the Titan came out of
     if (n.boss) { drawShadow(q.x * TS - cx + 8, q.y * TS - cy + 14, 24, 7); ctx.drawImage(PET_SPR[n.boss], q.x * TS - cx - 8, q.y * TS - cy - 17 + (Math.floor(frame / 32) % 2)); }   // a boss is a pet twice the usual size
     else drawChar(n.look, n.dancer ? ['down', 'left', 'down', 'right'][Math.floor(frame / 60 * SONGS.disco.bpm / 60) % 4] : d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy - (n.dancer ? discoHop() : 0));   // disco dancers jump on the beat
     if (n.trainer && !G.flags[n.id] && Math.floor(frame / 30) % 2 === 0) drawText('!', q.x * TS - cx + 6, q.y * TS - cy - 21, COL.red, 1, COL.paper);
@@ -9861,6 +9873,7 @@ function devView(v) {
     else if (location.hash.includes('gaming')) { G.flags.decor_gaming = true; G.home = { wall: 2, floor: 0, bed: 1, curtain: 1, rug: 2, picture: 2, shelf: 1, plant: 1, lamp: 0, toy: 1, desk: 1 }; stack[stack.length - 1].hero = { x: 352, y: 150, dir: 'left', moving: false }; } else if (location.hash.includes('decor')) { G.home = { wall: 2, floor: 2, bed: 1, curtain: 1, rug: 4, picture: 2, shelf: 1, plant: 1, lamp: 2, toy: 3 }; const d = push(new DecorateScreen(() => {})); d.row = 4; } }   // #view=home[&fancy|&decor]
   else if (v === 'decorshop') { G.coins = 820; G.flags.decor_lights = true; const bg = push(new BuildingScreen('shop')); runScript(() => decorShelf(bg)); }   // #view=decorshop
   else if (v === 'pathto') { const k = location.hash.split('&')[1] || 'meadow', e = MAPS[k].exits.find(q => q.to === (k === 'meadow' ? 'dunes' : 'jungle')); push(overworld); enterMap(k, e.x - 9, e.y, 'right'); world.banner = 0; }   // #view=pathto&meadow|woods
+  else if (v === 'titanmsg') { G.flags.gizmo = true; G.name = 'Sam'; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; runScript(async () => { await say(STORY.titans[0]); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=titanmsg
   else if (v === 'disco') { push(overworld); enterMap('pawsville', gx('pawsville', 13), gy('pawsville', 20), 'up'); world.banner = 0; }   // #view=disco
   else if (v === 'danceoff') { G.name = 'Sam'; const n = MAPS.pawsville.npcs.find(q => q.id === 'bob'), d = push(new DanceOffScreen(n, () => {})); d.t = DANCE.count * 60 + 900; d.me = 97; d.them = 104; d.meHop = 4; }   // #view=danceoff
   else if (v === 'xmasgift') { XMAS_FORCE = true; G.flags['xmas_' + new Date().getFullYear()] = true; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; G.name = 'Sam'; runScript(async () => { await say('Merry Christmas, {name}! There\'s a present with your name on it...'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=xmasgift
