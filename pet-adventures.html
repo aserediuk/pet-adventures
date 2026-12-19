@@ -4603,7 +4603,7 @@ const ITEMS = {
   carrot:  { name: 'Carrot',      pl: 'Carrots',     price: 20, treat: true, flavor: 'A crunchy carrot.' },
   apple:   { name: 'Apple',       pl: 'Apples',      price: 20, treat: true, flavor: 'A juicy apple.' },
   lettuce: { name: 'Lettuce',     pl: 'Lettuce',     price: 20, treat: true, flavor: 'Fresh leafy greens.' },
-  cranberry: { name: 'Cranberries', pl: 'Cranberries', price: 20, treat: true, event: true, flavor: 'Tart red winter berries.', desc: 'Tart red winter berries. Loved by reindeer. Found in chests from December 1st to December 31st only!' },
+  cranberry: { name: 'Cranberries', pl: 'Cranberries', price: 20, treat: true, event: true, flavor: 'Tart red winter berries.', desc: 'Tart red winter berries. Reindeer only eat these. In December they are only in Frosty Peak\'s chests.' },
   rod:     { name: 'Fishing Rod', pl: 'Fishing Rods', price: 350, rod: true, desc: 'Cast it into water to catch fish. It never runs out.' },
   bandage: { name: 'Bandage',     pl: 'Bandages',    price: 150, heal: 20, desc: 'Heals a pet by 20 HP.' },
   big:     { name: 'Big Bandage', pl: 'Big Bandages', price: 500, heal: 9999, desc: 'Heals a pet all the way.' },
@@ -4791,9 +4791,9 @@ const MAPS = {
         'He fetched... one sunflower seed. Then he ate it. Then he took a nap.',
         'Honestly? Best day of my life.'] },
       // The Disco (user's design): three dancers on the dance floor challenge you to a one-minute dance-off.
-      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 4.5, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
-      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 4.5, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
-      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 4.5, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
+      { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 4.3, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
+      { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 4.3, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
+      { id: 'bob', look: 'farmer', name: 'Boogie Bob', x: 15, y: 18, dir: 'down', dancer: 4.3, lines: ['Boogie Bob, disco champion! Ten years and I have never lost a dance-off.'] },
       { id: 'lily', look: 'lily', name: 'Lily', x: 20, y: 9, dir: 'down', lines: [
         'My parrot Sunny is gone! Yesterday a man in a white coat ran past with a big net...',
         'He was heading north, toward the woods. Please, if you see Sunny, help her!'],
@@ -5344,7 +5344,7 @@ MAPS.peak = {
     { id: 'kit', look: 'pip', name: 'Snow Scout Kit', x: 22, y: 6, dir: 'left', sight: 5,
       lines: ['The Champion is just ahead. Practice on me first!'], after: ['You might really beat her. Good luck!'], trainer: { team: [['hopscotch', 19], ['rocky', 20]] } },
     { id: 'sam', look: 'milo', name: 'Snow Scout Sam', x: 21, y: 29, dir: 'left', lines: ['Brr! Snow bunnies blend right in up here. You can only spot them by their noses!'],
-      holiday: ['Happy holidays! Reindeer come to Frosty Peak every December. They only eat Cranberries, and you find those in treasure chests until December 31st!'] },
+      holiday: ['Happy holidays! Reindeer come to Frosty Peak every December. They only eat Cranberries, and in December you only find those in the treasure chests up here on Frosty Peak!'] },
     { id: 'boss_peak', hp: 1.35, boss: 'hopscotch', look: 'explorer', name: 'Blizzard', x: 19, y: 18, dir: 'down', moveTo: { x: 17, y: 17, dir: 'down' }, music: 'boss',
       lines: ['Thump! Thump! A giant snow rabbit lands on the trail!', 'It is Blizzard, the boss of Frosty Peak. It will not budge until you beat it!'],
       after: ['Blizzard twitches its nose, hops aside and lets you by.'], trainer: { team: [['hopscotch', 20]] } },
@@ -5404,13 +5404,13 @@ function wildTable(map, x, y) {
   return map.wild;
 }
 // After Dr. Gizmo is beaten, wild pets everywhere are Lv 30 to 45 and met grown up (user's numbers), so teams can train toward the Titans and Lv 100.
-// Fish stay at Lv 30 at most, so fishing is not a free way to a strong pet (user's rule). Holiday pets keep their own level.
+// Fish stay at Lv 30 at most, so fishing is not a free way to a strong pet (user's rule). The holiday reindeer is Lv 20 before Dr. Gizmo and Lv 30 to 45 after, like the rest.
 const POST_LV = { min: 30, max: 45 }, POST_FISH = { min: 25, max: 30 };
 function postGame() { return !!(G && G.flags && G.flags.gizmo); }
 function wildPet(e, post) {
-  const fish = SPECIES[e.sp].type === 'Fish', r = !post || e.event ? e : fish ? POST_FISH : POST_LV;
+  const fish = SPECIES[e.sp].type === 'Fish', r = !post ? e : fish ? POST_FISH : POST_LV;
   const lv = rint(r.min, r.max); let sp = e.sp;
-  if (post && !e.event) while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo;
+  if (post) while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo;
   return createPet(sp, lv);
 }
 function rollWild(map, x, y) { return rollWildTable(wildTable(map, x, y), postGame()); }
@@ -5711,7 +5711,7 @@ function goalText() {
 const SAVE_KEY = 'petAdventures.save.v1';
 let G = null;   // the current game (this object is what gets saved)
 function starterBag(sp) {
-  const bag = { bandage: 2, big: 0, rod: 0, cranberry: 0 };   // no Cranberries at the start: they are only found in holiday chests
+  const bag = { bandage: 2, big: 0, rod: 0, cranberry: 0 };   // no Cranberries at the start: they are found in chests (user's rule)
   for (const k of TREAT_KEYS) bag[k] = 1;
   bag[TREAT_LIKES[SPECIES[sp].type][0]] += 2;   // extra snacks your first pet's kind loves
   return bag;
@@ -6198,7 +6198,7 @@ async function goHome() {
 const AMBIENT = { pawsville: 'chirp', meadow: 'chirp', woods: 'hoot', lab: 'hum', farm: 'chirp', lake: 'chirp', jungle: 'chirp', marsh: 'hoot' };
 function enterMap(id, x, y, dir) {
   applyLook();
-  if (G && G.bag && G.bag.cranberry && !eventOn()) G.bag.cranberry = 0;   // the holidays are over: leftover Cranberries are gone   // the hero's sprites follow the saved look
+
   const m = MAPS[id] || MAPS.pawsville;
   world.map = m; world.mapId = MAPS[id] ? id : 'pawsville';
   if (!isWalkable(m, x, y)) { x = m.spawn.x; y = m.spawn.y; dir = m.spawn.dir; }
@@ -6560,7 +6560,7 @@ async function christmasGift() {
   else { G.pen.push(pet); await say('Your party is full, so ' + petName(pet) + ' went to rest in the Pet Pen at the Clinic.'); }
   saveGame();
 }
-// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. Every dancer scores 4.5 moves a second (user's number).
+// ---- Dance-off: one minute of pressing V (the Emote button). The dancer with more presses wins. Every dancer scores 4.3 moves a second (user's number).
 const DANCE = { secs: 60, count: 3, stake: 50 };
 class DanceOffScreen {
   constructor(npc, resolve) { this.opaque = true; this.npc = npc; this.resolve = resolve; this.t = 0; this.me = 0; this.them = 0; this.meHop = 0; this.themHop = 0; }
@@ -6571,7 +6571,7 @@ class DanceOffScreen {
     this.t++; if (this.meHop) this.meHop--; if (this.themHop) this.themHop--;
     if (this.t === DANCE.count * 60) sfx('confirm');
     const ran = clamp(this.t - DANCE.count * 60, 0, DANCE.secs * 60);   // frames of dancing so far
-    this.them = Math.round(this.npc.dancer * ran * 1e6 / 60) / 1e6;     // exactly `dancer` moves every second (4.5, the user's number), from the clock, so the minute ends on exactly 270
+    this.them = Math.round(this.npc.dancer * ran * 1e6 / 60) / 1e6;     // exactly `dancer` moves every second (4.3, the user's number), from the clock, so the minute ends on exactly 258
     if (this.t >= (DANCE.count + DANCE.secs) * 60 + 30) { pop(this); this.resolve({ me: this.me, them: Math.floor(this.them) }); }
   }
   draw() {
@@ -6774,14 +6774,14 @@ function chestLabel(c) {
 }
 // Treats are not sold: they are found in chests. Every chest fills up again when you rest (a nap at home, a heal at the Clinic),
 // and each time one is opened there is a 67% chance of treats inside. The very first time, a chest also holds its own prize.
-const CHEST_TREAT_CHANCE = 0.67, CHEST_TREATS = 2, HOLIDAY_BERRIES = 2;
+const CHEST_TREAT_CHANCE = 0.67, CHEST_TREATS = 1;   // one random treat (user's rule)
 function chestIsOpen(id) { return !!(G.chestOpen && G.chestOpen[id]); }
 function refillChests() { G.chestOpen = {}; }
-function chestTreat(m) {   // a treat that the pets living in this area like
-  const types = new Set();
-  for (const tab of [m.wild, m.pond, ...Object.values(m.byTile || {})]) if (tab) for (const e of tab) types.add(SPECIES[e.sp].type);
-  const keys = TREAT_KEYS.filter(k => !types.size || [...types].some(t => TREAT_LIKES[t].includes(k)));
-  return keys[Math.floor(Math.random() * keys.length)];
+// The treat in a chest is random (user's rule). Cranberries: in December only Frosty Peak's chests have them, and there they always do;
+// the rest of the year any chest may hold them, like any other treat.
+function chestTreat(m) {
+  if (eventOn()) return m === MAPS.peak ? 'cranberry' : pick(TREAT_KEYS);
+  return pick(TREAT_KEYS.concat(['cranberry']));
 }
 const CHEST_EMPTY = 'Nothing inside this time. Chests fill up again when you rest at home or at the Clinic.';
 async function openChest(c) {
@@ -6792,8 +6792,8 @@ async function openChest(c) {
   G.chests[c.id] = true; (G.chestOpen = G.chestOpen || {})[c.id] = true;
   await wait(24);
   if (first) { if (c.coins) G.coins += c.coins; else G.bag[c.item] += c.qty; got.push(chestLabel(c)); }
-  if (Math.random() < CHEST_TREAT_CHANCE) { const k = chestTreat(world.map); G.bag[k] += CHEST_TREATS; got.push(CHEST_TREATS + ' ' + ITEMS[k].pl); }
-  if (eventOn()) { G.bag.cranberry += HOLIDAY_BERRIES; got.push(HOLIDAY_BERRIES + ' Cranberries'); }   // every chest, every time, in the holidays
+  const berries = eventOn() && world.map === MAPS.peak;   // December on Frosty Peak: always Cranberries
+  if (berries || Math.random() < CHEST_TREAT_CHANCE) { const k = chestTreat(world.map); G.bag[k] += CHEST_TREATS; got.push(CHEST_TREATS + ' ' + (CHEST_TREATS === 1 ? (k === 'cranberry' ? 'Cranberries' : ITEMS[k].name) : ITEMS[k].pl)); }
   if (got.length) sfx('coin');
   saveGame();
   await say(got.length ? 'You found ' + got.join(' and ') + '!' : CHEST_EMPTY);
@@ -7157,6 +7157,7 @@ async function bagMenu(inBattle, battle) {
     if (G.bag[key] <= 0) { await say('You don\'t have any ' + ITEMS[key].pl + '.'); continue; }
     if (ITEMS[key].treat) {
       if (!inBattle) { await say('Treats are for making friends with wild pets. Offer one in a wild battle!'); continue; }
+      if (battle.wild && battle.enemy.sp === 'reindeer' && !eventOn()) { await say('Reindeer only make friends during the holiday event, from December 1st to December 31st!'); continue; }
       if (!battle.wild) { await say(battle.enemy.boss ? petName(battle.enemy) + (battle.o.trainer.titan ? ' is a Titan' : ' is a boss') + '. It won\'t take treats!' : 'You can\'t give Treats to another trainer\'s pet!'); continue; }
       return { treat: key };
     }
@@ -7330,7 +7331,7 @@ async function shopScript() {
   await say('Hi there! Welcome to the Pet Shop!', 'Shopkeeper Ben');
   await say('Looking for treats? I don\'t sell those. You find them in treasure chests, and the chests fill up again whenever you rest!', 'Shopkeeper Ben');
   await say('New in: hats for your pets! Look on the hat rack.', 'Shopkeeper Ben');
-  if (eventOn()) await say('Happy holidays! Until December 31st only, the hat rack has the Santa Hat too. And look in the treasure chests: they\'re full of Cranberries!', 'Shopkeeper Ben');
+  if (eventOn()) await say('Happy holidays! Until December 31st only, the hat rack has the Santa Hat too. And Frosty Peak\'s treasure chests are full of Cranberries!', 'Shopkeeper Ben');
   let start = 0;
   for (;;) {
     const keys = shopKeys(), n = keys.length, owned = k => ITEMS[k].rod && G.bag[k];
@@ -8607,7 +8608,7 @@ function runSelfTest() {
     if (TITANS.map(t => t.map + t.lv).join() !== 'farm35,canyon40,dunes45,jungle50,lake60' || TITANS.find(t => t.sp === 'monkey').spots.length !== 4 || !TITANS.find(t => t.sp === 'whale').fished) tErr.push('Titan levels and places');
     G = { flags: { gizmo: true } };
     for (const k in MAPS) for (let i = 0; i < 30; i++) {
-      for (const w of [rollWild(MAPS[k], NaN, NaN), rollWildTable(MAPS[k].pond, true)]) if (w && (w.lv < 30 || w.lv > 45 || canEvolve(w)) && !(w.sp === 'reindeer')) tErr.push('wild ' + w.sp + ' Lv ' + w.lv + ' in ' + k + ' after Dr. Gizmo');
+      for (const w of [rollWild(MAPS[k], NaN, NaN), rollWildTable(MAPS[k].pond, true)]) if (w && (w.lv < 30 || w.lv > 45 || canEvolve(w))) tErr.push('wild ' + w.sp + ' Lv ' + w.lv + ' in ' + k + ' after Dr. Gizmo');
       if (MAPS[k].fish) { const f = wildPet(pick(MAPS[k].fish), true); if (f.lv > 30 || f.lv < 25) tErr.push('fish Lv ' + f.lv + ' in ' + k + ' after Dr. Gizmo'); } }
     G = { flags: {} };
     for (let i = 0; i < 30; i++) { const w = rollWild(MAPS.peak, NaN, NaN); if (w.lv > 17) tErr.push('wild levels rose before Dr. Gizmo'); }
@@ -9124,6 +9125,8 @@ function runSelfTest() {
     G.bag.cranberry = 0; const hidden = !bagKeys().includes('cranberry');
     EVENT_FORCE = true; let met2 = 0; for (let i = 0; i < 200; i++) if (rollWildTable(MAPS.peak.wild).sp === 'reindeer') met2++;
     if (pk.min !== 20 || pk.max !== 20) hErr.push('reindeer should be Lv 20');
+    { const g1 = G; G = { flags: {} }; const before = wildPet(pk, postGame()); G = { flags: { gizmo: true } }; const lvs = Array.from({ length: 60 }, () => wildPet(pk, postGame()).lv); G = g1;
+      if (before.lv !== 20 || Math.min(...lvs) < 30 || Math.max(...lvs) > 45) hErr.push('reindeer: Lv 20 before Dr. Gizmo, Lv 30 to 45 after'); }
     for (const L of [HOLIDAY_LINES, NEWYEAR_LINES]) if (W - 4 - (Math.max(...L.map(l => textW(l))) + 14) < W / 2 + 46 || L.length * 8 + 16 > 48) hErr.push('title badge runs into the logo');
     { const x0 = XMAS_FORCE, n0 = NEWYEAR_FORCE; XMAS_FORCE = NEWYEAR_FORCE = null;
       for (const [y, m, dd, xm, ny] of [[2026, 12, 24, false, false], [2026, 12, 25, true, false], [2026, 12, 26, false, false], [2027, 1, 1, false, true], [2027, 1, 5, false, true], [2027, 1, 6, false, false]]) if (isChristmas(d(y, m, dd)) !== xm || newYearOn(d(y, m, dd)) !== ny) hErr.push('dates ' + y + '-' + m + '-' + dd);
@@ -9146,8 +9149,8 @@ function runSelfTest() {
     { const f0 = frame; let jumps = 0, was = 0; for (frame = 0; frame < 600; frame++) { const h = discoHop(); if (h > 0 && !was) jumps++; was = h; } frame = f0;   // 10 seconds without the music playing
       if (Math.abs(jumps - Math.round(10 * SONGS.disco.bpm / 60)) > 1) hErr.push('the dancers jump ' + jumps + ' times in 10 s, not on the beat'); }
     { const ds = MAPS.pawsville.npcs.filter(n => n.dancer); let fin = null; { const sc = new DanceOffScreen(ds[0], r => { fin = r; }); stack.push(sc); for (let i = 0; i < (DANCE.count + DANCE.secs) * 60 + 40; i++) sc.update([]); pop(sc); }
-      if (!fin || fin.them !== 270 || fin.me !== 0) hErr.push('a dancer should finish on exactly 270, got ' + (fin && fin.them));
-      if (ds.length !== 3 || ds.some(n => n.dancer !== 4.5) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
+      if (!fin || fin.them !== Math.round(ds[0].dancer * DANCE.secs) || fin.me !== 0) hErr.push('a dancer should finish on exactly ' + Math.round(ds[0].dancer * DANCE.secs) + ', got ' + (fin && fin.them));
+      if (ds.length !== 3 || ds.some(n => n.dancer !== 4.3) || DANCE.secs !== 60 || DANCE.stake !== 50) hErr.push('dance-off rules');
       for (const n of ds) { const q = npcPos(n); if (q.x < DISCO.x || q.y < DISCO.y || q.x >= DISCO.x + DISCO.w || q.y >= DISCO.y + DISCO.h) hErr.push(n.id + ' is not on the dance floor'); }
       for (let y = DISCO.y; y < DISCO.y + DISCO.h; y++) for (let x = DISCO.x; x < DISCO.x + DISCO.w; x++) if (!TILE_INFO[tileAt(MAPS.pawsville, x, y)].walk || TILE_INFO[tileAt(MAPS.pawsville, x, y)].grass || chestAt(MAPS.pawsville, x, y)) hErr.push('dance floor over ' + tileAt(MAPS.pawsville, x, y) + ' at ' + x + ',' + y); }
     if (!pk || !pk.event || met || !met2 || !keysOff || !hidden || shopOff || !hatKeys().includes('santa') || !bagKeys().includes('cranberry')) hErr.push('reindeer, Cranberries and the Santa Hat only in the holidays');
@@ -9987,10 +9990,15 @@ async function runSmoke() {
       await key('Enter'); await mash(() => topScreen() instanceof ChoiceScreen, 40);
       await key('Escape'); await mash(() => topScreen() instanceof ChoiceScreen, 40); await key('Escape'); await mash(idle, 40);
       ok('The Pet Shop has a hat rack (50 to 200 coins), with the Santa Hat for 500 in the holidays', offered && G.flags.santa_hat === true && G.flags.hat_beanie === true && G.coins === 50);
-      G.chestOpen = {}; Math.random = () => 0.9; const berries0 = G.bag.cranberry;
+      G.chestOpen = {}; Math.random = () => 0.1; const berries0 = G.bag.cranberry;          // the treat roll hits
       enterMap('pawsville', gx('pawsville', 9), gy('pawsville', 3), 'up'); await wait(5);
       await key('Enter'); await mash(idle, 40);
-      ok('Chests hold Cranberries in the holidays', G.bag.cranberry === berries0 + HOLIDAY_BERRIES);
+      const townNone = G.bag.cranberry === berries0;
+      Math.random = () => 0.9;                                                             // even when the treat roll misses...
+      const pc = MAPS.peak.chests[0], side = Object.entries(DIRS).find(([, d]) => isWalkable(MAPS.peak, pc.x - d[0], pc.y - d[1]));
+      enterMap('peak', pc.x - side[1][0], pc.y - side[1][1], side[0]); await wait(5);
+      await key('Enter'); await mash(idle, 40);
+      ok('In December, Cranberries are only in Frosty Peak\'s chests (one each time)', townNone && G.bag.cranberry === berries0 + 1);
       Math.random = () => 0.05;
       const deer = createPet('reindeer', 14); deer.hp = 1; bagMenu.last = 0;
       runScript(() => startBattle({ wild: true, enemies: [deer] }));
@@ -10008,8 +10016,19 @@ async function runSmoke() {
       await key('Enter'); await dress;
       ok('A pet can wear the Santa Hat once you own it', hatAt > 0 && q.acc && q.acc.kind === 'santa');
       EVENT_FORCE = false; enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5);
+      G.bag.cranberry = 2; const deer2 = createPet('reindeer', 20); deer2.hp = 1; Math.random = () => 0.05; bagMenu.last = 0;
+      runScript(() => startBattle({ wild: true, enemies: [deer2] }));
+      await mash(() => topScreen() instanceof ActionMenu, 300);
+      await key('ArrowRight'); await key('Enter'); await wait(5);
+      for (let i = 0; i < bagKeys().indexOf('cranberry'); i++) await key('ArrowDown');
+      await key('Enter'); await wait(6);
+      const refused = topScreen() instanceof MessageScreen && topScreen().pages.flat().join(' ').includes('holiday event') && G.bag.cranberry === 2;
+      await mash(() => topScreen() instanceof ChoiceScreen, 40); await key('Escape'); await mash(() => topScreen() instanceof ActionMenu, 40);
+      await key('ArrowDown'); await key('Enter'); await mash(idle, 200);                   // Bag -> Run (the cursor remembers Bag)
+      Math.random = roll;
+      ok('Outside December a reindeer cannot be befriended, and Cranberries are kept', refused && !G.party.includes(deer2) && G.bag.cranberry === 2);
       const cs2 = new CustomizeScreen(createPet('mittens', 5), () => {});
-      ok('After December 31st the Cranberries are gone, but the hat and the reindeer stay', G.bag.cranberry === 0 && G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && cs2.kinds.includes('beanie') && !cs2.kinds.includes('wizard') && !hatKeys().includes('santa'));
+      ok('After December 31st the hat and the reindeer stay',  G.flags.santa_hat && G.party.includes(deer) && cs2.kinds.includes('santa') && cs2.kinds.includes('beanie') && !cs2.kinds.includes('wizard') && !hatKeys().includes('santa'));
       G.flags.santa_hat = false; const cs3 = new CustomizeScreen(createPet('mittens', 5), () => {});
       ok('Without the hat, the dress-up screen does not offer it', !cs3.kinds.includes('santa'));
       EVENT_FORCE = false; bagMenu.last = 0;
@@ -10122,7 +10141,7 @@ async function runSmoke() {
     ok('Champion not marked as beaten', !G.flags.maple);
     // Chest
     // The first time, a chest holds its own prize. Every opening has a 67% chance of treats, and chests fill up again when you rest.
-    { const roll = Math.random, carrots0 = G.bag.carrot, treats = () => TREAT_KEYS.reduce((s, k) => s + G.bag[k], 0);
+    { const roll = Math.random, carrots0 = G.bag.carrot, treats = () => TREAT_KEYS.concat(['cranberry']).reduce((s, k) => s + G.bag[k], 0);
       enterMap('pawsville', gx('pawsville', 9), gy('pawsville', 3), 'up');
       Math.random = () => 0.9;                                                // the treat roll misses
       await key('Enter'); await mash(idle, 40);
@@ -10132,7 +10151,7 @@ async function runSmoke() {
       await mash(idle, 20);
       refillChests(); const t0 = treats(); Math.random = () => 0.1;           // rested, and the roll hits
       await key('Enter'); await mash(idle, 40);
-      ok('After a rest the chest is full again, and a lucky roll gives 2 treats', !roll.x && treats() === t0 + 2 && chestIsOpen('paw1'));
+      ok('After a rest the chest is full again, and a lucky roll gives 1 treat', !roll.x && treats() === t0 + 1 && chestIsOpen('paw1'));
       refillChests(); const t1 = treats(); Math.random = () => 0.9;
       await key('Enter'); await wait(34);
       const nothing = topScreen() instanceof MessageScreen && topScreen().pages.flat().join(' ').includes('Nothing inside');

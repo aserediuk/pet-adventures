@@ -61,7 +61,7 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 
 **Names and dress-up:** when you start a new game you choose to be a boy or a girl, type your name and make your hero your own: hair, skin, hoodie colour and an extra (a cap, beanie, sun hat, glasses, scarf, crown or cape, in six colours). Change any of it, your name included, at any time in Menu, Customize. Give pets nicknames, and dress them up with a bow, top hat, crown, flower or party hat in 6 colors (Menu, Pets, pick a pet).
 
-**Making friends:** offer a tired wild pet a treat it really likes. Treats are not sold in the shop: you find them in treasure chests. Each time you open a chest there is a 67% chance of treats inside, and every chest fills up again when you rest at home or at the Clinic. Pets eat what they like in real life:
+**Making friends:** offer a tired wild pet a treat it really likes. Treats are not sold in the shop: you find them in treasure chests. Each time you open a chest there is a 67% chance of one random treat inside, and every chest fills up again when you rest at home or at the Clinic. Pets eat what they like in real life:
 
 | Treat | Loved by |
 | --- | --- |
@@ -74,7 +74,7 @@ Grown-up forms appear alongside the babies in the higher-level areas. Goldfish a
 | Lettuce | rabbits, turtles, ducks |
 Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag marks the wild pet's favorites with a red ♥.
 
-**Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, every treasure chest holds **Cranberries**, and Lv 20 **reindeer** roam Frosty Peak. The title screen shows a notice while the event is on. Reindeer only eat Cranberries. The hat and any reindeer you befriend are yours forever; leftover Cranberries melt away when the holidays end, and the hat and reindeer come back next December. Pawsville and Sunny Farm play **Jingle Bells** all month.
+**Winter holidays (December 1st to December 31st).** The Pet Shop sells the **Santa Hat** (500 coins) for your pets to wear, Frosty Peak's treasure chests always hold **Cranberries** (the only place to find them in December), and **reindeer** roam Frosty Peak (Lv 20, or Lv 30 to 45 once Dr. Gizmo is beaten). The title screen shows a notice while the event is on. Reindeer only eat Cranberries, and can only be befriended in December. The hat and any reindeer you befriend are yours forever. The rest of the year Cranberries can turn up in any chest, so you can save some for next December. Pawsville and Sunny Farm play **Jingle Bells** all month.
 
 **Christmas tree.** All December a decorated Christmas tree with presents stands in Pawsville, between the Pet Shop and the disco.
 
@@ -84,7 +84,7 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 
 **New Year.** From January 1st to 5th the title screen wishes you a happy new year and invites you back for the next holiday event.
 
-**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 4.5 moves a second, so beat 270 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
+**The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 4.3 moves a second, so beat 258 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
 **After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
 
