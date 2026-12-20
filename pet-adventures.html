@@ -6885,7 +6885,7 @@ async function titanFight(t) {
   }
   G.flags[t.id] = true;
   await titanLevelUp();
-  const pet = createPet(t.sp, t.lv, MAX_LV);
+  const pet = createPet(t.sp, Math.min(levelCap(), t.lv + TITAN_BOOST), MAX_LV);   // the Titan joins with the same 5-level boost as the rest of your pets (user's choice)
   sfx('catchOk');
   G.stats.caught++;
   await say(t.name + ' bows its giant head. You earned its respect! The ' + SPECIES[t.sp].name + ' joined your team!');
@@ -10823,7 +10823,7 @@ async function runSmoke() {
       const fair = !!e && e.sp === 'chicken' && e.lv === 35 && maxHp(e) > petStats(e).hp && noBandages(BB.o.trainer) && !BB.wild;
       await winIt(); await noNick();
       ok('Beating a Titan grows all your pets 5 levels (Lv 40 -> 45 or a bit more with battle XP; Lv 100 stays 100)', grower.lv >= 45 && grower.lv <= 47 && G.party[0].lv === 100);
-      ok('Beating the Lv 35 Titan makes it join you, and it leaves the map', fair && G.party.some(q => q.sp === 'chicken' && q.lv === 35 && q.hp === maxHp(q)) && G.flags.titan_chicken === true && !npcAt(MAPS.farm, hen.x, hen.y) && G.bag.bandage === 5);
+      ok('Beating the Lv 35 Titan makes it join you at Lv 40 (with the 5-level boost), and it leaves the map', fair && G.party.some(q => q.sp === 'chicken' && q.lv === 40 && q.hp === maxHp(q)) && G.flags.titan_chicken === true && !npcAt(MAPS.farm, hen.x, hen.y) && G.bag.bandage === 5);
       const seenAt = []; let lv3 = 0;
       for (let r = 0; r < 4; r++) {
         const q = npcPos(monkey); seenAt.push(q.x + ',' + q.y);
@@ -10835,7 +10835,7 @@ async function runSmoke() {
         if (r === 2 && (G.flags.titan_monkey || G.party.some(p2 => p2.sp === 'monkey'))) seenAt.push('joined too early');
         if (r === 2) lv3 = grower.lv;
       }
-      ok('The monkey swings to a new tree after each win; only the fourth win joins it and grows your pets 5 levels', new Set(seenAt).size === 4 && lv3 < 52 && grower.lv >= lv3 + 5 && G.flags.titan_monkey === true && G.party.some(q => q.sp === 'monkey' && q.lv === 50));
+      ok('The monkey swings to a new tree after each win; only the fourth win joins it and grows your pets 5 levels', new Set(seenAt).size === 4 && lv3 < 52 && grower.lv >= lv3 + 5 && G.flags.titan_monkey === true && G.party.some(q => q.sp === 'monkey' && q.lv === 55));
       const lake = MAPS.lake; let spot = null;
       for (let y = 1; y < lake.rows.length - 1 && !spot; y++) for (let x = 1; x < lake.rows[y].length - 1 && !spot; x++) if (tileAt(lake, x, y) === '~' && isWalkable(lake, x, y + 1) && !npcAt(lake, x, y + 1)) spot = { x, y: y + 1 };
       for (const n of lake.npcs) if (n.sight) G.flags[n.id] = true;
@@ -10848,7 +10848,7 @@ async function runSmoke() {
       const WB = stack.find(q => q instanceof BattleScreen), we = WB && WB.enemy;
       const big = !!we && we.sp === 'whale' && we.lv === 60;
       await winIt(); await noNick();
-      ok('Fishing at Splash Lake hooks the Lv 60 whale, and beating it makes it join you', big && G.party.some(q => q.sp === 'whale' && q.lv === 60) && G.flags.titan_whale === true);
+      ok('Fishing at Splash Lake hooks the Lv 60 whale, and beating it makes it join you', big && G.party.some(q => q.sp === 'whale' && q.lv === 65) && G.flags.titan_whale === true);
       // The fifth Titan: beating it opens a portal that pulls you in; you get the 5th ribbon, see "You beat the game" and land back home.
       const horse = TITANS[1], hint = [];
       G.flags.titan_spikeball = true; G.party = [createPet('tiger', 100, MAX_LV)];

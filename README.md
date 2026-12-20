@@ -88,7 +88,7 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 
 **The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 4.3 moves a second, so beat 258 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
-**After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you (there is no other way to get it), and all your pets (including the Pet Pen) grow 5 levels; Swingo only counts on the fourth win, and illusion Titans don't give this boost. No Bandages in Titan battles.
+**After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you (there is no other way to get it), and all your pets (including the Pet Pen, and the Titan that just joined) grow 5 levels; Swingo only counts on the fourth win, and illusion Titans don't give this boost. No Bandages in Titan battles.
 
 | Titan | Where | Level |
 | --- | --- | --- |
