@@ -3604,7 +3604,7 @@ SONGS.title.echo = 0.35; SONGS.woods.echo = 0.4; SONGS.interior.echo = 0.35;   /
 // (tests/golden/theme2-events.json) and does not have to quote the main theme. Both songs here share one framework:
 // the eighth note is the step, 7/8 bars pair up into a 14-eighth cycle, and every part is a multiple of 14 steps long,
 // so loops of 2, 4, 7, 14 and 28 steps all meet again at the end of each part.
-const ALBUMS = [{ key: '', name: 'Soundtrack' }, { key: 'holiday', name: 'Holiday Album' }];
+const ALBUMS = [{ key: '', name: 'Soundtrack' }, { key: 'holiday', name: 'Holiday Album' }, { key: 'worlds', name: 'Other Worlds' }];
 function albumSongs(key) { return Object.keys(SONGS).filter(n => SONGS[n].album === key); }
 {
   const rep = (s, n) => new Array(n).fill(s).join(' ');
@@ -3693,6 +3693,29 @@ function albumSongs(key) { return Object.keys(SONGS).filter(n => SONGS[n].album 
   const anthem = 'E6- . . . D6 . C6 | A5- . . . . C6 . | E6- . . . D6 . C6 | D6- . . . B5 . . | E6- . . . D6 . C6 | A5- . . . C6 . D6 | E6 . G6 . E6 . D6 | B5- . . . . . .';
   const longBass = 'A2- . . . . . . | F2- . . . . . . | C3- . . . . . . | ';
   const DROP = '4/4 four-on-the-floor over chords and a riff in 7';
+  // Titan World: a spooky Pawsville (user's request). The town tune, slowed down and moved to F minor, with a tritone in the bass,
+  // an augmented arpeggio still running in 3 against 4, a diminished pad, a heartbeat for drums, and a wobbly vibrato lead with echo.
+  SONGS.titanworld = {
+    title: 'Titan World', bpm: 92, spb: 2, barSteps: 8, meter: '4/4, augmented arpeggio in 3 against 4 (F minor: a spooky Pawsville)',
+    long: true, album: 'worlds', echo: 0.45,
+    form: 'A B A B',
+    parts: {
+      A: { bars: 6, layers: [
+        L('noise', '>k . . . g . . . | k . k . . . r .', 16),
+        L('tri', 'F2 . . C3 . . B2 . | F2 . . C3 . . Ab2 .', 16),
+        L('pad', 'F3:38- . . . . . . . | Db3:47- . . . . . . .', 16),
+        L('p2', 'Ab4 C5 E5', 3, { gate: 0.6 }),
+        L('p1', 'Ab4 . Eb5 . Db5 . C5- . | . . Ab4~ . . . . . | F5 . E5 . Db5 . C5 . | B4 . C5 . Db5- . . . | Eb5 . Db5 . C5 . Ab4 . | G4~ . . . . . . .', 48, { duty: 0.125 }),
+      ] },
+      B: { bars: 6, layers: [
+        L('noise', '>k . . . g . h . | k . k . . g r .', 16),
+        L('tri', 'Db3 . . Ab2 . . G2 . | C3 . . G2 . . B2 .', 16),
+        L('pad', 'Db3:47- . . . . . . . | C3:36- . . . . . . .', 16),
+        L('p2', 'F4 Ab4 B4', 3, { gate: 0.6 }),
+        L('p1', 'Db5 . F5 . E5+ . C5 . | Db5- . . . Ab4 . C5 . | C5 . Eb5 . Gb5/ . Eb5 . | Db5 . C5 . G4- . . . | Ab4 . Eb5 . Db5 . C5 . | Ab4~ . . . . . . .', 48, { duty: 0.125 }),
+      ] },
+    },
+  };
   SONGS.disco = {
     title: 'Pawsville Disco', bpm: 126, spb: 2, barSteps: 7, meter: '7/8 riff in a 14-eighth cycle under a four-on-the-floor kick (A minor)',
     long: true, album: 'holiday',
@@ -4036,9 +4059,9 @@ const STYLE_ORDER = ['8bit', 'mix', '16bit'];
 // Loudness trims, measured by rendering every song in every style offline (#view=loudness) so that
 // all songs and styles play at the same level. Re-measure after changing voices or song data.
 const SONG_TRIM = {
-  '8bit': { title: 0.962, town: 0.984, meadow: 0.907, woods: 0.796, interior: 1.694, battle: 0.813, champion: 0.832, victory: 1.015, marsh: 0.883, peak: 1.194, win: 1.023, lab: 1.243, desert: 1.135, jungle: 1.0, gizmo: 1.025, titleK: 0.948, winK: 0.873, championK: 0.842, victoryK: 1.032, jinglebells: 0.987, disco: 0.927 },
-  'mix': { title: 0.971, town: 1.0, meadow: 0.881, woods: 0.817, interior: 1.656, battle: 0.823, champion: 0.808, victory: 0.942, marsh: 0.85, peak: 1.325, win: 1.065, lab: 1.279, desert: 1.19, jungle: 1.022, gizmo: 1.034, titleK: 0.927, winK: 0.847, championK: 0.83, victoryK: 0.95, jinglebells: 1.0, disco: 0.982 },
-  '16bit': { title: 0.795, town: 0.881, meadow: 0.78, woods: 0.778, interior: 1.225, battle: 0.733, champion: 0.745, victory: 0.755, marsh: 0.788, peak: 1.09, win: 0.907, lab: 1.113, desert: 1.0, jungle: 0.887, gizmo: 0.913, titleK: 0.808, winK: 0.742, championK: 0.734, victoryK: 0.802, jinglebells: 0.879, disco: 0.804 },
+  '8bit': { titanworld: 1.285, title: 0.962, town: 0.984, meadow: 0.907, woods: 0.796, interior: 1.694, battle: 0.813, champion: 0.832, victory: 1.015, marsh: 0.883, peak: 1.194, win: 1.023, lab: 1.243, desert: 1.135, jungle: 1.0, gizmo: 1.025, titleK: 0.948, winK: 0.873, championK: 0.842, victoryK: 1.032, jinglebells: 0.987, disco: 0.927 },
+  'mix': { titanworld: 1.233, title: 0.971, town: 1.0, meadow: 0.881, woods: 0.817, interior: 1.656, battle: 0.823, champion: 0.808, victory: 0.942, marsh: 0.85, peak: 1.325, win: 1.065, lab: 1.279, desert: 1.19, jungle: 1.022, gizmo: 1.034, titleK: 0.927, winK: 0.847, championK: 0.83, victoryK: 0.95, jinglebells: 1.0, disco: 0.982 },
+  '16bit': { titanworld: 1.042, title: 0.795, town: 0.881, meadow: 0.78, woods: 0.778, interior: 1.225, battle: 0.733, champion: 0.745, victory: 0.755, marsh: 0.788, peak: 1.09, win: 0.907, lab: 1.113, desert: 1.0, jungle: 0.887, gizmo: 0.913, titleK: 0.808, winK: 0.742, championK: 0.734, victoryK: 0.802, jinglebells: 0.879, disco: 0.804 },
 };
 function songTrim(name) { return (SONG_TRIM[MUS.style] || {})[name] || 1; }
 // Stereo placement (scaled by the style's width; 8-bit stays mono): arp left, lead slightly right,
@@ -4961,7 +4984,7 @@ const MAPS = {
   },
 };
 MAPS.titanworld = {   // where the last Titan's portal takes you (user's design): illusion Titans to train against, and a portal home
-  name: 'Titan World', music: 'marsh', bg: '#2a1f4a', bsky: '#cfa8f2', bground: '#8f5cd6',
+  name: 'Titan World', music: 'titanworld', bg: '#2a1f4a', bsky: '#cfa8f2', bground: '#8f5cd6',
   rows: [
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     'TTT..............................TTT',
@@ -9461,6 +9484,7 @@ function runSelfTest() {
       if (mr.album !== 0 || n0 !== logicalSongs().length + 2 || mr.names.some(n => SONGS[n] && SONGS[n].album)) aErr.push('jukebox soundtrack page');
       mr.i = n0 - 1; mr.play(mr.i);
       if (mr.album !== 1 || mr.i !== 0 || mr.names.slice(0, -1).join() !== extras.join() || mr.raw(0) || mr.songName(0) !== 'jinglebells') aErr.push('jukebox Holiday Album page');
+      mr.play(mr.names.length - 1); if (mr.album !== 2 || mr.names[0] !== 'titanworld') aErr.push('jukebox Other Worlds page');
       mr.play(mr.names.length - 1); if (mr.album !== 0 || mr.names.length !== n0) aErr.push('jukebox does not return to the soundtrack');
     }
     activeThemeKey = keep.theme; world.map = keep.map; G = keep.g; EVENT_FORCE = keep.ev;
