@@ -1415,8 +1415,27 @@ const BIOME = {
   marsh:     { g: [3, 4, 5, 6], flowers: 0.008, seed: 97, reeds: true },
   peak:      { g: [2, 3, 4, 5], flowers: 0, seed: 101 },
   lab:       { g: [1, 2, 3, 4], flowers: 0, seed: 113, indoor: true },
+  titanworld: { g: [1, 2, 3, 4], flowers: 0, seed: 131, alien: true },
 };
 function mapKey(m) { if (!m._key) m._key = Object.keys(MAPS).find(k => MAPS[k] === m) || 'pawsville'; return m._key; }
+// The Titan World is another planet (user's design): every colour of its ground, trees, paths, water and rocks is swapped for an alien one.
+// Grass turns pink and violet, paths glow mint, water is pink, tree trunks are pale stone and rocks become cyan crystals.
+let ALIEN_MAP = null;
+function alienMap() {
+  if (ALIEN_MAP) return ALIEN_MAP;
+  const m = new Uint8Array(PALETTE.length); for (let i = 0; i < m.length; i++) m[i] = i;
+  const pairs = [[PI.grass, [PI.pink[0], PI.violet[0], PI.violet[1], PI.pink[2], PI.blue[3], PI.ink[1]]], [PI.teal, [PI.ink[1], PI.ink[0], PI.ink[0]]],
+    [PI.earth, [PI.mint[0], PI.mint[1], PI.mint[2], PI.teal[1], PI.teal[2]]], [PI.wood, [PI.snow[0], PI.stone[0], PI.stone[1], PI.stone[2], PI.stone[3]]],
+    [PI.water, [PI.pink[0], PI.pink[1], PI.pink[2], PI.red[1]]], [PI.stone, [PI.water[0], PI.water[1], PI.water[2], PI.water[3]]]];
+  for (const [from, to] of pairs) from.forEach((c, k) => { m[c] = to[Math.min(k, to.length - 1)]; });
+  return (ALIEN_MAP = m);
+}
+function alienize(px, sky) {
+  const m = alienMap().slice();
+  if (sky) [[PI.blue[1], PI.ink[1]], [PI.blue[0], PI.blue[3]], [PI.snow[1], PI.violet[1]], [PI.cream[0], PI.pink[1]], [PI.snow[0], PI.violet[0]]].forEach(([a, b]) => { m[a] = b; });   // a dark violet sky glowing pink at the horizon
+  for (let i = 0; i < px.d.length; i++) if (px.d[i]) px.d[i] = m[px.d[i]];
+  return px;
+}
 function biomeOf(m) { return BIOME[mapKey(m)] || BIOME.pawsville; }
 const FLOWER_COLS = () => [PI.pink[1], PI.violet[1], PI.blue[2], PI.pink[0], PI.yellow[1], PI.snow[0]];   // magenta, violet, cobalt, coral, yellow, white
 const TALL_KIND = { ',': 'grass', ';': 'brush', 'w': 'wheat', 'j': 'fern', '^': 'shrub' };
@@ -1695,7 +1714,7 @@ function drawSparkles(tx, ty, X, Y) {
 const GROUND = {};
 function groundOf(m) {
   const k = mapKey(m);
-  if (!GROUND[k]) { const px = paintGround(m.rows, biomeOf(m)); bakeShadows(px, m); GROUND[k] = px.toCanvas(); }
+  if (!GROUND[k]) { const px = paintGround(m.rows, biomeOf(m)); bakeShadows(px, m); if (biomeOf(m).alien) alienize(px); GROUND[k] = px.toCanvas(); }
   return GROUND[k];
 }
 function drawGround(m, cx, cy) {
@@ -2024,6 +2043,7 @@ function worldObjects(m) {
       for (let y = cut + 1; y < TREE_H; y++) strip.set(x, y, 0);
       for (let y = cut - 2; y <= cut; y++) { const c = strip.get(x, y); if (c && c !== PI.teal[2]) strip.set(x, y, DARKER[c]); }
     }
+    if (B.alien) alienize(strip);
     out.strips[ty] = strip.toCanvas();
   });
   const seen = new Set();
@@ -2453,12 +2473,18 @@ function drawBigPet(sp, f, x, y) { ctx.drawImage(PET_BIG[sp].front[f % 2], x - 8
 // ---------------------------------------------------------------------
 const BATTLE_H = 176, HORIZON = 82;   // the far pet's patch of ground sits just below the horizon
 const SCENE = {   // which backdrop each map uses
-  pawsville: 'field', meadow: 'field', farm: 'field', woods: 'forest', jungle: 'jungle', marsh: 'marsh', lake: 'beach', dunes: 'desert', canyon: 'canyon', peak: 'snow', lab: 'lab',
+  pawsville: 'field', meadow: 'field', farm: 'field', woods: 'forest', jungle: 'jungle', marsh: 'marsh', lake: 'beach', dunes: 'desert', canyon: 'canyon', peak: 'snow', lab: 'lab', titanworld: 'alien',
 };
 const SCENE_CACHE = {};
 function battleBackdrop(kind, ovals) {
   const key = kind + (ovals ? JSON.stringify(ovals) : '');
   if (SCENE_CACHE[key]) return SCENE_CACHE[key];
+  if (kind === 'alien') {   // the field, recoloured under a dark violet sky, with stars and two moons
+    const c = battleBackdrop('field', ovals), px = new Pix(W, H); px.d = c.pix.d.slice(); alienize(px, true);
+    for (let k = 0; k < 40; k++) { const x = Math.floor(hash2(k, 1, 71) * W), y = Math.floor(hash2(k, 2, 72) * 50); if (px.get(x, y) === PI.ink[1] || px.get(x, y) === PI.blue[3]) px.set(x, y, k % 3 ? PI.snow[0] : PI.yellow[0]); }
+    px.ell(404, 18, 11, 11, [PI.yellow[0], PI.yellow[0], PI.cream[1]], { tex: 0 }); px.ell(376, 8, 4, 4, [PI.mint[0], PI.mint[1]], { tex: 0 });
+    return (SCENE_CACHE[key] = px.toCanvas());
+  }
   const p = new Pix(W, H), sd = kind.length * 13, leaf = PI.leaf;   // the scene fills the whole screen; the panels are drawn over its lower part
   const CW = [PI.snow[0], PI.snow[0], PI.snow[1], PI.blue[0]], CWARM = [PI.cream[0], PI.cream[0], PI.yellow[0], PI.orange[0]], CMINT = [PI.snow[0], PI.cream[0], PI.mint[0], PI.mint[1]];
   const S = {
@@ -2657,7 +2683,7 @@ function battleSceneKind(B) {
 function drawBattleScene(B) {
   const kind = battleSceneKind(B);
   ctx.drawImage(battleBackdrop(kind, [[EPOS.x + 32, EPOS.y + 62, 40, 8], [PPOS.x + 32, PPOS.y + 64, 46, 9]]), 0, 0);
-  if (kind !== 'lab' && kind !== 'forest' && kind !== 'jungle') drawClouds(B.t, 4, kind === 'marsh' ? 2 : 4);
+  if (kind !== 'lab' && kind !== 'forest' && kind !== 'jungle' && kind !== 'alien') drawClouds(B.t, 4, kind === 'marsh' ? 2 : 4);
   const bd = battleBackdrop(kind, [[EPOS.x + 32, EPOS.y + 62, 40, 8], [PPOS.x + 32, PPOS.y + 64, 46, 9]]);
 }
 // <<< GFX:battle
@@ -2680,6 +2706,7 @@ const MOOD = {
   marsh:     { tint: 'rgba(40,96,96,0.15)', beams: 0, vig: 0.9, fireflies: 10, mist: true },
   peak:      { tint: 'rgba(170,205,255,0.08)', beams: 0.25, vig: 0.35, snow: 46 },
   lab:       { beams: 0, vig: 0.8 },
+  titanworld: { tint: 'rgba(60,20,120,0.1)', beams: 0, vig: 1, fireflies: 22 },   // a strange violet light, with sparkles drifting about
 };
 let SUNBEAMS = null, VIGNETTE = null, MIST = null, LIGHT_POOL = null, GLOW = null;
 function buildLight() {
@@ -4792,6 +4819,7 @@ const MAPS = {
         'I once tried to teach my hamster to fetch.',
         'He fetched... one sunflower seed. Then he ate it. Then he took a nap.',
         'Honestly? Best day of my life.'] },
+      { id: 'portal_tw', portal: 'titanworld', name: 'Portal', lines: [], look: 'explorer', x: 24, y: 9, dir: 'down' },   // to the Titan World, once you have the Titan Ribbon
       // The Disco (user's design): three dancers on the dance floor challenge you to a one-minute dance-off.
       { id: 'dot', look: 'lily', name: 'Disco Dot', x: 11, y: 18, dir: 'down', dancer: 4.3, lines: ['Welcome to the Pawsville Disco! Think you can out-dance me?'] },
       { id: 'gail', look: 'nurse', name: 'Groovy Gail', x: 13, y: 18, dir: 'down', dancer: 4.3, lines: ['They call me Groovy Gail. Nobody dances faster. Nobody!'] },
@@ -4932,6 +4960,47 @@ const MAPS = {
     wild: [{ sp: 'buddy', min: 8, max: 10, w: 6 }, { sp: 'mittens', min: 8, max: 10, w: 6 }, { sp: 'ziggy', min: 8, max: 10, w: 6 }, { sp: 'rocky', min: 11, max: 13, w: 2 }, { sp: 'shadow', min: 11, max: 13, w: 2 }, { sp: 'spike', min: 11, max: 13, w: 2 }],
   },
 };
+MAPS.titanworld = {   // where the last Titan's portal takes you (user's design): illusion Titans to train against, and a portal home
+  name: 'Titan World', music: 'marsh', bg: '#2a1f4a', bsky: '#cfa8f2', bground: '#8f5cd6',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTT..............................TTT',
+    'TT...........................r....TT',
+    'T...~~~~.....r...==................T',
+    'T...~~~~.........==.....r..........T',
+    'T...~~~~.........==................T',
+    'T................==................T',
+    'T................==................T',
+    'T................==............r...T',
+    'T..r.............==................T',
+    'T................==................T',
+    'T................==................T',
+    'T...============================...T',
+    'T................==................T',
+    'T................==..............r.T',
+    'T..r.............==................T',
+    'T................==................T',
+    'T................==.........~~~~...T',
+    'T................==.........~~~~...T',
+    'T...........r....==.........~~~~...T',
+    'T....r...........==....r...........T',
+    'TT...............==...............TT',
+    'TTT..............................TTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  spawn: { x: 18, y: 18, dir: 'up' },
+  exits: [], doors: [], chests: [], wild: null,
+  labels: [{ tx: 18, ty: 1.2, text: 'TITAN WORLD' }],
+  npcs: [
+    { id: 'portal_home', portal: 'pawsville', name: 'Portal', lines: [], look: 'explorer', x: 18, y: 21, dir: 'down' },
+    { id: 'ill_chicken',   illusion: 'chicken',   name: 'Illusion Big Cluck', look: 'explorer', x: 9,  y: 8,  dir: 'down', trainer: { team: [['chicken', 1]] } },
+    { id: 'ill_horse',     illusion: 'horse',     name: 'Illusion Gallop',    look: 'explorer', x: 26, y: 8,  dir: 'down', trainer: { team: [['horse', 1]] } },
+    { id: 'ill_spikeball', illusion: 'spikeball', name: 'Illusion Spiky',     look: 'explorer', x: 9,  y: 17, dir: 'down', trainer: { team: [['spikeball', 1]] } },
+    { id: 'ill_monkey',    illusion: 'monkey',    name: 'Illusion Swingo',    look: 'explorer', x: 26, y: 15, dir: 'down', trainer: { team: [['monkey', 1]] } },
+    { id: 'ill_whale',     illusion: 'whale',     name: 'Illusion Big Blue',  look: 'explorer', x: 12, y: 5,  dir: 'down', trainer: { team: [['whale', 1]] } },
+  ],
+};
+for (const n of MAPS.titanworld.npcs) if (n.illusion) { n.boss = n.illusion; n.hp = 1; n.music = 'boss'; n.lines = []; n.after = []; }
 MAPS.lab = {
   name: 'Gizmo\'s Lab', music: 'lab', lab: true,
   rows: [
@@ -5382,6 +5451,7 @@ function doorAt(map, x, y) { return map.doors.find(d => d.x === x && d.y === y) 
 const NOWHERE = { x: -99, y: -99, dir: 'down' };
 function titanHere(n) { return !!(G && G.flags && G.flags.gizmo && !G.flags[n.id]); }   // Titans show up once Dr. Gizmo is beaten, and are gone once they join you
 function npcPos(n) {
+  if (n.portal === 'titanworld' && !(G && G.flags && G.flags.titan_ribbon)) return NOWHERE;
   if (n.titan) return !titanHere(n) ? NOWHERE : n.spots ? n.spots[Math.min(G.flags[n.id + '_n'] || 0, n.spots.length - 1)] : n;
   if (n.moveTo && G && G.flags && G.flags[n.id]) return n.moveTo;
   return n;
@@ -5569,7 +5639,7 @@ const OWL_QUIZ = [
 // single, openings keep their width and nobody can slip past a gatekeeper. The lab (an indoor map) keeps its size.
 // Code outside the map data that names a written position must convert it with gx(map, x) and gy(map, y).
 // ---------------------------------------------------------------------
-const MAP_SCALE = 1.5, MAP_GROW = {}, NO_GROW = { lab: 1 };
+const MAP_SCALE = 1.5, MAP_GROW = {}, NO_GROW = { lab: 1, titanworld: 1 };
 function growAxis(n, blocked) {
   const want = Math.round(n * (MAP_SCALE - 1)), dup = new Array(n).fill(false);
   for (let k = 0; k < want; k++) {
@@ -5700,7 +5770,7 @@ async function showTasks() {
 }
 function goalText() {
   if (!G) return '';
-  if (G.flags.gizmo) return titansWon() < TITANS.length ? 'Goal: Beat the Titans (' + titansWon() + '/' + TITANS.length + '): Farm, Canyon, Dunes, Jungle, and one you must fish for at the Lake.' : 'Goal: You tamed every Titan! Can you raise a pet to Lv 100?';
+  if (G.flags.gizmo) return titansWon() < TITANS.length ? 'Goal: Beat the Titans (' + titansWon() + '/' + TITANS.length + '): Farm, Canyon, Dunes, Jungle, and one you must fish for at the Lake.' : (G.flags.titan_ribbon ? 'Goal: Fight illusion Titans in the Titan World to raise your pets to Lv 100! (Portal in Pawsville.)' : 'Goal: You tamed every Titan!');
   if (G.flags.maple) return 'Goal: Stop Dr. Gizmo! His lab is just past the summit of Frosty Peak.';
   const r = ribbonCount();
   if (r < 4) return 'Goal: Win the 4 Trail Ribbons (' + r + '/4) from the Farm, Lake, Dunes and Jungle guardians.';
@@ -6548,6 +6618,28 @@ async function useMachine() {
   saveGame();
 }
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+// Portals between Pawsville and the Titan World: once you have the Titan Ribbon you can switch worlds any time (user's design).
+async function usePortal(npc) {
+  const to = npc.portal, there = to === 'titanworld' ? 'the Titan World' : 'Pawsville';
+  if (!await yesNo('Step through the portal to ' + there + '?')) return;
+  sfx('teleport');
+  await fadeTo(1, 18, '#cfa8f2');
+  if (to === 'titanworld') enterMap('titanworld', MAPS.titanworld.spawn.x, MAPS.titanworld.spawn.y, 'up');
+  else { const p = MAPS.pawsville.npcs.find(n => n.id === 'portal_tw'); enterMap('pawsville', p.x, p.y + 1, 'down'); }
+  await fadeTo(0, 18, '#cfa8f2');
+  saveGame();
+}
+// Illusion Titans: echoes of the Titans you beat, always the level of your best pet, to train against. Beat one as often as you like; they never join you.
+function bestPetLv() { return G ? Math.max(1, ...G.party.concat(G.pen).map(p => p.lv)) : 1; }   // an illusion matches your strongest pet (user's rule)
+async function illusionFight(npc) {
+  const sp = npc.trainer.team[0][0], lv = bestPetLv();
+  npc.trainer.team[0][1] = lv;
+  await say('An illusion of ' + npc.name.replace('Illusion ', '') + ' shimmers in the portal. Lv ' + lv + '!');
+  if (!await yesNo('Battle the illusion?')) return;
+  const e = createPet(sp, lv, MAX_LV); e.boss = npc.hp; e.nick = npc.name.replace('Illusion ', ''); e.hp = maxHp(e);
+  const res = await startBattle({ wild: false, enemies: [e], trainer: npc, music: npc.music });
+  if (res === 'win') { await say('The illusion fades away... then slowly shimmers back. You can battle it again any time!'); saveGame(); }
+}
 // Christmas Day: one random baby pet (never a grown-up form), once each year.
 function giftChoices() { return Object.keys(SPECIES).filter(k => SPECIES[k].evo); }
 async function christmasGift() {
@@ -6637,7 +6729,8 @@ async function titanFight(t) {
   await nicknamePet(pet);
   if (G.party.length < PARTY_MAX) G.party.push(pet);
   else { G.pen.push(pet); await say('Your party is full, so ' + petName(pet) + ' went to rest in the Pet Pen at the Clinic.'); }
-  if (titansWon() === TITANS.length) await say('Amazing, {name}! All ' + TITANS.length + ' Titans are on your side. You are a true Titan Tamer!');
+  if (titansWon() < TITANS.length) { const left = TITANS.length - titansWon(); await say('Beat all the Titans and you will find out what the portals are for! ' + left + (left === 1 ? ' Titan is' : ' Titans are') + ' still out there.'); }
+  else { saveGame(); await portalEnding(); return true; }
   saveGame();
   return true;
 }
@@ -6645,6 +6738,8 @@ async function talkTo(npc) {
   world.npcDir[npc.id] = OPPOSITE[G.dir];
   sfx('confirm');
   if (npc.titan) { await titanFight(npc); return; }
+  if (npc.portal) { await usePortal(npc); return; }
+  if (npc.illusion) { await illusionFight(npc); return; }
   if (npc.dancer) { await danceOff(npc); return; }
   if (npc.trainer && !G.flags[npc.id] && npc.needsRibbons && ribbonCount() < npc.needsRibbons) {
     await say('Hello, {name}. I only battle trainers who have earned all 4 Trail Ribbons.', npc.name);
@@ -6734,6 +6829,7 @@ function nextTip() {
   G.tipN = (G.tipN || 0) + 1;
   return G.tipN % 2 === 1 ? progressTip() : 'Battle tip: ' + BATTLE_TIPS[Math.floor(G.tipN / 2) % BATTLE_TIPS.length];
 }
+function allRibbons() { return ribbonCount() + (G && G.flags.titan_ribbon ? 1 : 0); }   // the 4 Trail Ribbons and the Titan Ribbon
 function ribbonCount() { return G ? RIBBON_IDS.filter(id => G.flags[id]).length : 0; }
 const STORY_SCRIPTS = {
   async ribbon(npc) {
@@ -6837,7 +6933,7 @@ function homeDecor() { const h = (G && G.home) || {}; const o = {}; for (const d
 const HOME_CACHE = {};
 const ROOM_H = 176;   // the room fills the screen above the dialogue box
 function homeRoom(dec) {
-  const key = HOME_DECOR.map(d => dec[d.id]).join(',') + '|' + (G ? ribbonCount() : 0) + '|' + (G && G.party[0] ? G.party[0].sp : '');
+  const key = HOME_DECOR.map(d => dec[d.id]).join(',') + '|' + (G ? allRibbons() : 0) + '|' + (G && G.party[0] ? G.party[0].sp : '');
   if (HOME_CACHE[key]) return HOME_CACHE[key];
   for (const k in HOME_CACHE) delete HOME_CACHE[k];   // keep just the current look
   const c = makeCanvas(W, ROOM_H), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -6886,7 +6982,7 @@ function homeRoom(dec) {
   if (dec.shelf) {
     R(168, 44, 80, 4, '#bf703a'); R(168, 48, 80, 1, '#5e3132'); R(172, 48, 3, 6, '#8f4c32'); R(241, 48, 3, 6, '#8f4c32');
     if (dec.shelf === 1) ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a', '#8f5cd6', '#ffae48', '#e8493f', '#4274cc'].forEach((col, k) => R(174 + k * 8 + (k > 4 ? 6 : 0), 30 + (k % 3), 6, 14 - (k % 3), col));
-    else if (dec.shelf === 2) { const n = G ? Math.max(1, ribbonCount()) : 1; for (let k = 0; k < n; k++) { const x = 178 + k * 16; R(x, 28, 10, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 2, 36, 2, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 6, 36, 2, 7, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 3, 30, 4, 4, '#fffbe9'); } }
+    else if (dec.shelf === 2) { const n = G ? Math.max(1, allRibbons()) : 1; for (let k = 0; k < n; k++) { const x = 178 + k * 16; R(x, 28, 10, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 2, 36, 2, 8, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 6, 36, 2, 7, ['#e8493f', '#4274cc', '#5cad4d', '#ffd94a'][k % 4]); R(x + 3, 30, 4, 4, '#fffbe9'); } }
     else if (dec.shelf === 4) { R(166, 14, 84, 38, '#8f4c32'); R(170, 18, 76, 30, '#a9d4fb'); R(170, 32, 76, 2, '#8f4c32'); for (let k = 0; k < 4; k++) { const x = 176 + k * 18, y = k % 2 ? 30 : 16; R(x + 2, y + 10, 8, 2, '#bb8c58'); R(x + 5, y + 6, 2, 4, '#ffd94a'); R(x, y, 12, 6, '#ffd94a'); R(x + 1, y, 3, 2, '#fff29a'); R(x - 2, y + 1, 2, 3, '#ffd94a'); R(x + 12, y + 1, 2, 3, '#ffd94a'); } R(170, 18, 3, 30, 'rgba(255,255,255,0.35)'); }
     else for (let k = 0; k < 3; k++) { const x = 180 + k * 24; R(x, 36, 10, 8, '#bf703a'); ell(x + 5, 32, 6, 5, '#5cad4d'); ell(x + 3, 30, 3, 3, '#8ac84e'); }
   }
@@ -7175,10 +7271,11 @@ function drawWorld() {
   } });
   for (const n of m.npcs) { const q = npcPos(n); things.push({ y: q.y, cx: q.x * TS - cx, cy: q.y * TS - cy, draw: () => {
     const d = world.npcDir[n.id] || q.dir;
-    if (n.titan) drawPortal(q.x * TS - cx + 8, q.y * TS - cy - 2);   // the strange portal the Titan came out of
-    if (n.boss) { drawShadow(q.x * TS - cx + 8, q.y * TS - cy + 14, 24, 7); ctx.drawImage(PET_SPR[n.boss], q.x * TS - cx - 8, q.y * TS - cy - 17 + (Math.floor(frame / 32) % 2)); }   // a boss is a pet twice the usual size
+    if (n.titan || n.illusion || n.portal) drawPortal(q.x * TS - cx + 8, q.y * TS - cy - 2);   // the strange portal the Titan came out of (or a portal between worlds)
+    if (n.portal) { if (Math.floor(frame / 30) % 2 === 0) drawText('?', q.x * TS - cx + 6, q.y * TS - cy - 30, '#fff29a', 1, COL.border); } else
+    if (n.boss) { drawShadow(q.x * TS - cx + 8, q.y * TS - cy + 14, 24, 7); if (n.illusion) ctx.globalAlpha = 0.62 + Math.sin(frame / 25) * 0.12; ctx.drawImage(PET_SPR[n.boss], q.x * TS - cx - 8, q.y * TS - cy - 17 + (Math.floor(frame / 32) % 2));  ctx.globalAlpha = 1; }   // a boss is a pet twice the usual size
     else drawChar(n.look, n.dancer ? ['down', 'left', 'down', 'right'][Math.floor(frame / 60 * SONGS.disco.bpm / 60) % 4] : d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy - (n.dancer ? discoHop() : 0));   // disco dancers jump on the beat
-    if (n.trainer && !G.flags[n.id] && Math.floor(frame / 30) % 2 === 0) drawText('!', q.x * TS - cx + 6, q.y * TS - cy - 21, COL.red, 1, COL.paper);
+    if (n.trainer && !n.illusion && !G.flags[n.id] && Math.floor(frame / 30) % 2 === 0) drawText('!', q.x * TS - cx + 6, q.y * TS - cy - 21, COL.red, 1, COL.paper);
     const task = QUEST_BY_GIVER[n.id];
     if (task && (questState(task) === 'new' || questReady(task))) drawText(questReady(task) ? '!' : '?', q.x * TS - cx + 6, q.y * TS - cy - 21 - (Math.floor(frame / 20) % 2), questReady(task) ? '#3cc85a' : '#ffd84a', 1, COL.border);
   } }); }
@@ -7195,7 +7292,7 @@ function drawWorld() {
   } }); }
   const pp = playerPixel();
   const pf = world.moving && world.mt < 0.55 ? 1 : 0;
-  things.push({ y: pp.y / TS + 0.01, cx: Math.round(pp.x) - cx, cy: Math.round(pp.y) - cy, draw: () => {
+  if (!world.hideHero) things.push({ y: pp.y / TS + 0.01, cx: Math.round(pp.x) - cx, cy: Math.round(pp.y) - cy, draw: () => {
     const hop = emoteHop(world.emote);
     drawShadow(Math.round(pp.x) - cx + 8, Math.round(pp.y) - cy + 14, 12, 5);
     ctx.drawImage(PEOPLE.player[world.emote ? 'down' : G.dir][world.emote ? 0 : walkFrame(world.moving, world.mt, G.stats.steps)], Math.round(pp.x) - cx, Math.round(pp.y) - cy - 10 + hop);
@@ -7248,7 +7345,7 @@ async function pauseMenu() {
   for (;;) {
     const i = await choose(['Pets', 'Bag', 'Tasks', 'Go Home', 'Customize', 'Jukebox', 'Music Theme', 'Save', 'Controls', 'Close'], {
       x: W - 102, y: 22, minW: 96, cancel: 9, start, title: G.coins + ' coins',
-      info: () => goalText() + '\nRibbons: ' + ribbonCount() + '/4   Tasks: ' + QUESTS.filter(q => questState(q) === 'done').length + '/' + QUESTS.length + '   Pets: ' + G.stats.caught + '   Chests: ' + Object.keys(G.chests).length + '/' + ALL_CHESTS.length + '   Time: ' + fmtTime(G.stats.time),
+      info: () => goalText() + '\nRibbons: ' + allRibbons() + '/' + (G.flags.gizmo ? 5 : 4) + '   Tasks: ' + QUESTS.filter(q => questState(q) === 'done').length + '/' + QUESTS.length + '   Pets: ' + G.stats.caught + '   Chests: ' + Object.keys(G.chests).length + '/' + ALL_CHESTS.length + '   Time: ' + fmtTime(G.stats.time),
     });
     start = i;
     if (i === 0) await petsMenu();
@@ -8218,6 +8315,65 @@ class WinScreen {
   hint() { return 'Enter: keep exploring'; }
   tap() { inputQueue.push('ok'); }
 }
+// ---- After the last Titan (user's design): a portal pulls you in, you earn the 5th ribbon, and you land in the Titan World (it is not the end).
+class PortalPullScreen {   // drawn over the map: a portal opens around you, spins faster and faster, and pulls you in
+  constructor(resolve) { this.resolve = resolve; this.t = 0; }
+  update() { this.t++; if (this.t === 1) sfx('teleport'); if (this.t === 70) sfx('zap'); if (this.t >= 150) { pop(this); this.resolve(); } }
+  draw() {
+    const pp = playerPixel(), cx = Math.round(world.camX), cy = Math.round(world.camY), x = Math.round(pp.x) - cx + 8, y = Math.round(pp.y) - cy + 2, t = this.t;
+    const grow = Math.min(1, t / 50), spin = t * t / 900;
+    for (let r = 0; r < 6; r++) {   // the portal: rings drawn row by row, so the edges stay crisp pixels
+      ctx.fillStyle = ['#2c4a94', '#8f5cd6', '#cfa8f2', '#8f5cd6', '#f0689a', '#ffffff'][r]; ctx.globalAlpha = 0.6 + r * 0.07;
+      const rx = (34 - r * 5.5) * grow, ry = Math.round((40 - r * 6.5) * grow);
+      for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry || 1)))); ctx.fillRect(x - w, y + dy, w * 2, 1); }
+    }
+    ctx.globalAlpha = 1;
+    for (let k = 0; k < 14; k++) { const a = spin + k * 0.449, rr = (30 - ((t * 0.6 + k * 4) % 28)) * grow; ctx.fillStyle = k % 2 ? '#fff29a' : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(y + Math.sin(a) * rr * 1.2), 2, 2); }   // sparks spiralling in
+    // you: spinning and shrinking into the middle once the portal is open
+    const k = clamp((t - 60) / 70, 0, 1);
+    if (k < 1) { const s2 = 1 - k, dirs = ['down', 'left', 'up', 'right'], d = t > 60 ? dirs[Math.floor(t / 5) % 4] : G.dir, img = PEOPLE.player[d][0];
+      ctx.drawImage(img, Math.round(x - 8 * s2), Math.round(y - 14 * s2 - 4 * k), Math.max(1, Math.round(16 * s2)), Math.max(1, Math.round(24 * s2))); }
+    if (t > 120) { ctx.fillStyle = 'rgba(207,168,242,' + ((t - 120) / 30).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }   // a purple flash
+  }
+  hint() { return ''; }
+}
+async function portalEnding() {
+  sfx('zap');
+  await say('The air shimmers... a giant portal opens right where you stand!');
+  world.hideHero = true;
+  await new Promise(r => push(new PortalPullScreen(r)));
+  G.flags.titan_ribbon = true;
+  saveGame();
+  playMusic('win');
+  const bg = push({ opaque: true, t: 0, update() { this.t++; }, draw() { drawPortalInside(this.t); }, hint() { return ''; } });
+  await fadeTo(0, 20, '#cfa8f2');
+  await say('Whoosh! You tumble through swirling purple light...');
+  await say('You have defeated all the Titans! The portal gives you the 5th Ribbon: the Titan Ribbon!');
+  await fadeTo(1, 20, '#cfa8f2');
+  pop(bg);
+  world.hideHero = false;
+  enterMap('titanworld', MAPS.titanworld.spawn.x, MAPS.titanworld.spawn.y, 'up');   // the portal drops you in the Titan World
+  playMusic(mapMusic());
+  await fadeTo(0, 20, '#cfa8f2');
+  saveGame();
+  await say('You have been taken to the Titan World!');
+  await say('Feel free to fight illusion Titans to level up your pets!');
+}
+function drawPortalInside(t) {   // inside the portal: a purple tunnel of rings rushing past, with the Titan Ribbon glowing in the middle
+  ctx.fillStyle = '#1d1840'; ctx.fillRect(0, 0, W, H);
+  for (let k = 7; k >= 0; k--) {
+    const ph = ((t / 40) + k / 8) % 1, rx = 20 + ph * 260, ry = 12 + ph * 150;
+    ctx.fillStyle = ['#2c4a94', '#8f5cd6', '#cfa8f2', '#f0689a'][k % 4]; ctx.globalAlpha = 0.25 + ph * 0.5;
+    for (let dy = -Math.round(ry); dy <= ry; dy += 1) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry)))), w2 = Math.round(Math.max(0, rx - 10) * Math.sqrt(Math.max(0, 1 - (dy * dy) / Math.pow(Math.max(1, ry - 7), 2)))); ctx.fillRect(W / 2 - w, 88 + dy, w - w2, 1); ctx.fillRect(W / 2 + w2, 88 + dy, w - w2, 1); }
+  }
+  ctx.globalAlpha = 1;
+  drawRibbon(W / 2, 62 + Math.round(Math.sin(t / 20) * 3), '#ffd94a', 3);
+}
+function drawRibbon(x, y, col, s = 1) {   // a rosette ribbon: a round badge with two tails
+  const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.round(w * s), Math.round(h * s)); };
+  R(-5, 4, 4, 9, col); R(1, 4, 4, 9, col); R(-5, 12, 2, 2, '#1d1840'); R(3, 12, 2, 2, '#1d1840');
+  R(-6, -5, 12, 10, '#ac2c3c'); R(-5, -6, 10, 12, '#ac2c3c'); R(-4, -4, 8, 8, col); R(-2, -2, 4, 4, '#fff29a');
+}
 async function showWin() {
   playMusic('win');
   await fadeTo(1, 20, '#fff');
@@ -8827,7 +8983,7 @@ function runSelfTest() {
       const s = flood(m);
       for (const n of m.npcs) {
         const q = npcPos(n);
-        if (n.titan) { met.add(n.id); continue; }   // Titans are checked on their own, below
+        if (n.titan || n.portal === 'titanworld') { met.add(n.id); continue; }   // Titans and the Titan World portal are checked on their own, below
         if (!met.has(n.id) && Object.values(DIRS).some(d => s.has((q.x + d[0]) + ',' + (q.y + d[1])))) { met.add(n.id); if (n.trainer) { G.flags[n.id] = true; more = true; } }
       }
     }
@@ -8867,7 +9023,7 @@ function runSelfTest() {
       if (!reach(d.x, d.y)) mErr.push(d.kind + ' door unreachable');
       if (bad(d.x, d.y + 1)) mErr.push(d.kind + ' door has no free tile in front');
     }
-    for (const n of m.npcs) { if (n.titan) continue; const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
+    for (const n of m.npcs) { if (n.titan || n.portal === 'titanworld') continue; const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
     for (const c of m.chests) { if (!TILE_INFO[tileAt(m, c.x, c.y)].walk) mErr.push(c.id + ' in a wall'); if (!nextTo(c.x, c.y)) mErr.push(c.id + ' cannot be reached'); }
     for (const n of m.npcs) if (n.moveTo && (!TILE_INFO[tileAt(m, n.moveTo.x, n.moveTo.y)].walk || exitAt(m, n.moveTo.x, n.moveTo.y))) mErr.push(n.id + ' steps aside into a wall');
     check('Map "' + m.name + '" (' + w + 'x' + h + ') is valid and fully reachable', !mErr.length, mErr.slice(0, 4).join('; '));
@@ -8891,6 +9047,11 @@ function runSelfTest() {
       G = { flags: Object.assign({}, END_FLAGS, { [t.id]: true }) };
       if (npcPos(t) !== NOWHERE) tErr.push(t.id + ' is still there after joining you');
     }
+    { const pt = MAPS.pawsville.npcs.find(n => n.id === 'portal_tw'), m = MAPS.pawsville;
+      G = { flags: {} }; if (npcPos(pt) !== NOWHERE) tErr.push('the Titan World portal shows before the Titan Ribbon');
+      G = { flags: Object.assign({}, END_FLAGS, { titan_ribbon: true }) }; const q = npcPos(pt), seen = flood(m);
+      if (!TILE_INFO[tileAt(m, q.x, q.y)].walk || m.npcs.some(n => n !== pt && npcPos(n).x === q.x && Math.abs(npcPos(n).y - q.y) <= 2) || !Object.values(DIRS).some(d => seen.has((q.x + d[0]) + ',' + (q.y + d[1]))) || m.exits.some(e => !seen.has(e.x + ',' + e.y))) tErr.push('the Titan World portal in Pawsville is not on open, reachable ground');
+      if (!MAPS.titanworld.npcs.some(n => n.portal === 'pawsville') || MAPS.titanworld.npcs.filter(n => n.illusion).length !== 5) tErr.push('the Titan World needs a portal home and 5 illusion Titans'); }
     if (TITANS.map(t => t.map + t.lv).join() !== 'farm35,canyon40,dunes45,jungle50,lake60' || TITANS.find(t => t.sp === 'monkey').spots.length !== 4 || !TITANS.find(t => t.sp === 'whale').fished) tErr.push('Titan levels and places');
     G = { flags: { gizmo: true } };
     for (const k in MAPS) for (let i = 0; i < 30; i++) {
@@ -9540,7 +9701,7 @@ function runSelfTest() {
     '{name} grew into a Super Hamster! It looks stronger than ever!', '{name} grew into a Tiger! It looks stronger than ever!', 'Tip: Dr. Gizmo\'s Super Growth Machine in his lab turns a Nugget into a Super Hamster, and a Shadow into a Tiger!',
     'The Mega-Zapper crackles and fizzes. Better not touch it while Dr. Gizmo is around!', ...MAPS.lab.npcs.find(n => n.id === 'gizmo').final);
   for (const t of TITANS) texts.push(...t.lines, t.name + ' bows its giant head. You earned its respect! The ' + SPECIES[t.sp].name + ' joined your team!', 'Titan ' + t.name + ' wants to battle!', 'You backed away. ' + t.name + ' watches you go.');
-  texts.push(...STORY.titans, 'Swingo grabs a vine and swings away to another tree! Beaten 3 of 4 times. Go and find it!', 'Swingo hoots and beats its chest. Round 4 of 4!', 'Something HUGE is pulling on the line!', 'Amazing, {name}! All 5 Titans are on your side. You are a true Titan Tamer!');
+  texts.push(...STORY.titans, 'Swingo grabs a vine and swings away to another tree! Beaten 3 of 4 times. Go and find it!', 'Swingo hoots and beats its chest. Round 4 of 4!', 'Something HUGE is pulling on the line!', 'Beat all the Titans and you will find out what the portals are for! 4 Titans are still out there.', 'The air shimmers... a giant portal opens right where you stand!', 'Whoosh! You tumble through swirling purple light...', 'You have defeated all the Titans! The portal gives you the 5th Ribbon: the Titan Ribbon!', 'You have been taken to the Titan World!', 'Feel free to fight illusion Titans to level up your pets!', 'Step through the portal to the Titan World?', 'An illusion of Big Cluck shimmers in the portal. Lv 100!', 'The illusion fades away... then slowly shimmers back. You can battle it again any time!');
   let maxPages = 0;
   const longest = 'W'.repeat(NAME_MAX);
   for (let i = 0; i < texts.length; i++) texts[i] = String(texts[i]).replace(/\{name\}/g, longest);
@@ -9874,6 +10035,10 @@ function devView(v) {
   else if (v === 'decorshop') { G.coins = 820; G.flags.decor_lights = true; const bg = push(new BuildingScreen('shop')); runScript(() => decorShelf(bg)); }   // #view=decorshop
   else if (v === 'pathto') { const k = location.hash.split('&')[1] || 'meadow', e = MAPS[k].exits.find(q => q.to === (k === 'meadow' ? 'dunes' : 'jungle')); push(overworld); enterMap(k, e.x - 9, e.y, 'right'); world.banner = 0; }   // #view=pathto&meadow|woods
   else if (v === 'titanmsg') { G.flags.gizmo = true; G.name = 'Sam'; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; runScript(async () => { await say(STORY.titans[0]); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=titanmsg
+  else if (v === 'portal') { G.flags.gizmo = true; G.name = 'Sam'; push(overworld); enterMap('pawsville', HOME.x, HOME.y + 2, 'down'); world.banner = 0; world.hideHero = true; const s2 = push(new PortalPullScreen(() => {})); s2.t = +(location.hash.split('&')[1] || 80); s2.update = () => {}; }   // #view=portal&<frame>
+  else if (v === 'portalinside') { push({ opaque: true, update() {}, draw() { drawPortalInside(30); }, hint() { return ''; } }); }   // #view=portalinside
+  else if (v === 'titanworld') { G.flags.gizmo = true; G.flags.titan_ribbon = true; G.name = 'Sam'; push(overworld); enterMap('titanworld', MAPS.titanworld.spawn.x, MAPS.titanworld.spawn.y, 'up'); world.banner = 0; if (location.hash.includes('msg')) { runScript(async () => { await say('You have been taken to the Titan World!'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); } }   // #view=titanworld[&msg]
+  else if (v === 'twportal') { G.flags.gizmo = true; G.flags.titan_ribbon = true; push(overworld); const p2 = MAPS.pawsville.npcs.find(n => n.id === 'portal_tw'); enterMap('pawsville', p2.x, p2.y + 2, 'up'); world.banner = 0; }   // #view=twportal
   else if (v === 'disco') { push(overworld); enterMap('pawsville', gx('pawsville', 13), gy('pawsville', 20), 'up'); world.banner = 0; }   // #view=disco
   else if (v === 'danceoff') { G.name = 'Sam'; const n = MAPS.pawsville.npcs.find(q => q.id === 'bob'), d = push(new DanceOffScreen(n, () => {})); d.t = DANCE.count * 60 + 900; d.me = 97; d.them = 104; d.meHop = 4; }   // #view=danceoff
   else if (v === 'xmasgift') { XMAS_FORCE = true; G.flags['xmas_' + new Date().getFullYear()] = true; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0; G.name = 'Sam'; runScript(async () => { await say('Merry Christmas, {name}! There\'s a present with your name on it...'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=xmasgift
@@ -10462,6 +10627,43 @@ async function runSmoke() {
       const big = !!we && we.sp === 'whale' && we.lv === 60;
       await winIt(); await noNick();
       ok('Fishing at Splash Lake hooks the Lv 60 whale, and beating it makes it join you', big && G.party.some(q => q.sp === 'whale' && q.lv === 60) && G.flags.titan_whale === true);
+      // The fifth Titan: beating it opens a portal that pulls you in; you get the 5th ribbon, see "You beat the game" and land back home.
+      const horse = TITANS[1], hint = [];
+      G.flags.titan_spikeball = true; G.party = [createPet('tiger', 100, MAX_LV)];
+      enterMap(horse.map, horse.x, horse.y + 1, 'up'); await wait(5);
+      let sawPortal = false, sawWin = false, watching = true;
+      (async () => { while (watching) {   // watch the whole time, while the helpers press through the battle and the messages
+        if (stack.some(q => q instanceof PortalPullScreen)) sawPortal = true;
+        if (stack.some(q => q instanceof WinScreen)) sawWin = true;
+        const t = topScreen(); if (t instanceof MessageScreen) { const tx = t.pages.flat().join(' '); if (!hint.includes(tx)) hint.push(tx); }
+        await wait(1); } })();
+      runScript(() => talkTo(horse));
+      await mash(() => topScreen() instanceof ActionMenu, 300);
+      await winIt(); await noNick();
+      for (let i = 0; i < 900 && !(idle() && G.map === 'titanworld'); i++) {
+        const t = topScreen(); if (t instanceof MessageScreen) await key('Enter'); else if (t instanceof WinScreen) { await wait(70); await key('Enter'); }
+        await wait(4);
+      }
+      watching = false;
+      ok('Beating the last Titan: a portal pulls you in, you get the 5th ribbon, and you land in the Titan World (it is not the end)', sawPortal && !sawWin && G.flags.titan_ribbon === true && allRibbons() === ribbonCount() + 1 && hint.some(l => l.includes('5th Ribbon')) && hint.some(l => l.includes('taken to the Titan World')) && hint.some(l => l.includes('illusion Titans')) && !hint.some(l => l.includes('beat the game')) && G.map === 'titanworld' && !world.hideHero);
+      // Illusion Titans: battle one, it stays (you can fight it again) and never joins; the portals switch worlds both ways.
+      const ill = MAPS.titanworld.npcs.find(n => n.id === 'ill_chicken'), iq = npcPos(ill), party0 = G.party.length;
+      enterMap('titanworld', iq.x, iq.y + 1, 'up'); await wait(5);
+      runScript(() => talkTo(ill));
+      for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) { await key('Enter'); await wait(4); }
+      await key('Enter');                                                                     // Yes, battle it
+      await mash(() => topScreen() instanceof ActionMenu, 300);
+      const IB = stack.find(q => q instanceof BattleScreen), ie = IB && IB.enemy;
+      await winIt(); await mash(idle, 80);
+      ok('An illusion Titan is the level of your best pet, can be battled again and again, and never joins you', !!ie && ie.sp === 'chicken' && ie.lv === bestPetLv() && ie.lv === 100 && G.party.length === party0 && npcPos(ill) === ill && !G.flags.ill_chicken);
+      const home = MAPS.titanworld.npcs.find(n => n.portal === 'pawsville'), hq = npcPos(home);
+      enterMap('titanworld', hq.x, hq.y - 1, 'down'); await wait(5);
+      runScript(() => talkTo(home)); for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) await wait(4); await key('Enter'); await mash(idle, 120);
+      const inTown = G.map === 'pawsville';
+      const tw = MAPS.pawsville.npcs.find(n => n.id === 'portal_tw'), tq = npcPos(tw);
+      enterMap('pawsville', tq.x, tq.y + 1, 'up'); await wait(5);
+      runScript(() => talkTo(tw)); for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) await wait(4); await key('Enter'); await mash(idle, 120);
+      ok('Portals in Pawsville and the Titan World let you switch worlds', inTown && G.map === 'titanworld');
       G.flags = flags0; G.party = keepParty; G.pen = keepPen; G.bag = keepBag; G.coins = coins0; Object.assign(G.stats, stats0); enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5); }
     enterMap('peak', gx('peak', 19), gy('peak', 3), 'up');
     runScript(() => talkTo(champ));

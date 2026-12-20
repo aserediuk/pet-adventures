@@ -98,6 +98,8 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 | Swingo, a massive monkey (swings to a new tree after each win: beat it 4 times) | Parrot Jungle | 50 |
 | Big Blue, a blue whale (found by fishing) | Splash Lake | 60 |
 
+After each Titan you beat, you're told that beating them all will show you what the portals are for. Beat the last one and a portal opens and pulls you in: you earn the 5th ribbon, the **Titan Ribbon**, and you're taken to the **Titan World**, a strange planet of pink and violet fields, glowing mint paths, pink lakes and cyan crystals, under two moons. There, illusion Titans (always the level of your best pet) can be battled as often as you like to level up your pets; they never join you. A portal in the Titan World takes you home, and a portal in Pawsville takes you back, so you can switch worlds any time.
+
 Pets stop growing at Lv 30 until Dr. Gizmo is beaten; after that they can reach Lv 100, and wild pets everywhere are Lv 30 to 45 so there is something to train against. Fish you catch stay at Lv 30 at most, so you still have to train them up.
 
 **Bosses:** on the main road, a giant pet waits beyond the gatekeeper of Pebble Canyon (Bramble, Lv 12), Misty Marsh (Gloop, Lv 15) and Frosty Peak (Blizzard, Lv 20). Each is one tough pet with lots of HP. It can't be befriended, and it steps aside once you beat it. In Parrot Jungle a Tiger called Rumble (Lv 15) guards the bridge to Keeper Kai. In Sunny Dunes an Anaconda called Coil (Lv 15) blocks the rocks in front of Ranger Sandy. Dr. Gizmo's team is Lv 28, and your own pets can train up to Lv 30, so expect to train a full team of six to about Lv 24 before the last fight.
