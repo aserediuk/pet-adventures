@@ -1416,6 +1416,8 @@ const BIOME = {
   peak:      { g: [2, 3, 4, 5], flowers: 0, seed: 101 },
   lab:       { g: [1, 2, 3, 4], flowers: 0, seed: 113, indoor: true },
   titanworld: { g: [1, 2, 3, 4], flowers: 0, seed: 131, alien: true },
+  illusionjungle: { g: [2, 3, 4, 5], flowers: 0, seed: 137, alien: true },
+  illusionlab: { g: [1, 2, 3, 4], flowers: 0, seed: 139, indoor: true },
 };
 function mapKey(m) { if (!m._key) m._key = Object.keys(MAPS).find(k => MAPS[k] === m) || 'pawsville'; return m._key; }
 // The Titan World is another planet (user's design): every colour of its ground, trees, paths, water and rocks is swapped for an alien one.
@@ -2473,7 +2475,7 @@ function drawBigPet(sp, f, x, y) { ctx.drawImage(PET_BIG[sp].front[f % 2], x - 8
 // ---------------------------------------------------------------------
 const BATTLE_H = 176, HORIZON = 82;   // the far pet's patch of ground sits just below the horizon
 const SCENE = {   // which backdrop each map uses
-  pawsville: 'field', meadow: 'field', farm: 'field', woods: 'forest', jungle: 'jungle', marsh: 'marsh', lake: 'beach', dunes: 'desert', canyon: 'canyon', peak: 'snow', lab: 'lab', titanworld: 'alien',
+  pawsville: 'field', meadow: 'field', farm: 'field', woods: 'forest', jungle: 'jungle', marsh: 'marsh', lake: 'beach', dunes: 'desert', canyon: 'canyon', peak: 'snow', lab: 'lab', titanworld: 'alien', illusionjungle: 'alien', illusionlab: 'lab',
 };
 const SCENE_CACHE = {};
 function battleBackdrop(kind, ovals) {
@@ -2706,7 +2708,9 @@ const MOOD = {
   marsh:     { tint: 'rgba(40,96,96,0.15)', beams: 0, vig: 0.9, fireflies: 10, mist: true },
   peak:      { tint: 'rgba(170,205,255,0.08)', beams: 0.25, vig: 0.35, snow: 46 },
   lab:       { beams: 0, vig: 0.8 },
-  titanworld: { tint: 'rgba(60,20,120,0.1)', beams: 0, vig: 1, fireflies: 22 },   // a strange violet light, with sparkles drifting about
+  titanworld: { tint: 'rgba(60,20,120,0.1)', beams: 0, vig: 1, fireflies: 22 },
+  illusionjungle: { tint: 'rgba(60,20,120,0.16)', beams: 0, vig: 1, fireflies: 18, dapple: true },
+  illusionlab: { tint: 'rgba(110,60,210,0.18)', beams: 0, vig: 0.9 },   // a strange violet light, with sparkles drifting about
 };
 let SUNBEAMS = null, VIGNETTE = null, MIST = null, LIGHT_POOL = null, GLOW = null;
 function buildLight() {
@@ -4986,9 +4990,9 @@ const MAPS = {
 MAPS.titanworld = {   // where the last Titan's portal takes you (user's design): illusion Titans to train against, and a portal home
   name: 'Titan World', music: 'titanworld', bg: '#2a1f4a', bsky: '#cfa8f2', bground: '#8f5cd6',
   rows: [
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-    'TTT..............................TTT',
-    'TT...........................r....TT',
+    'TTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTT',
+    'TTT..............==..............TTT',
+    'TT...............==..........r....TT',
     'T...~~~~.....r...==................T',
     'T...~~~~.........==.....r..........T',
     'T...~~~~.........==................T',
@@ -4998,7 +5002,7 @@ MAPS.titanworld = {   // where the last Titan's portal takes you (user's design)
     'T..r.............==................T',
     'T................==................T',
     'T................==................T',
-    'T...============================...T',
+    'T...================================',
     'T................==................T',
     'T................==..............r.T',
     'T..r.............==................T',
@@ -5012,10 +5016,14 @@ MAPS.titanworld = {   // where the last Titan's portal takes you (user's design)
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   ],
   spawn: { x: 18, y: 18, dir: 'up' },
-  exits: [], doors: [], chests: [], wild: null,
-  labels: [{ tx: 18, ty: 1.2, text: 'TITAN WORLD' }],
+  exits: [{ x: 35, y: 12, w: 1, h: 1, to: 'illusionlab', tx: 1, ty: 9, dir: 'right', needs: 'illusion_key' }, { x: 17, y: 0, w: 2, h: 1, to: 'illusionjungle', tx: 14, ty: 14, dir: 'up' }],
+  doors: [], chests: [], wild: null,
+  labels: [{ tx: 9, ty: 1.2, text: 'TITAN WORLD' }, { tx: 32.5, ty: 11.1, text: 'LAB >' }, { tx: 21.5, ty: 1.2, text: '^ JUNGLE' }],
   npcs: [
     { id: 'portal_home', portal: 'pawsville', name: 'Portal', lines: [], look: 'explorer', x: 18, y: 21, dir: 'down' },
+    // only seen in the scene when you first arrive: the Illusioner and his worker, by the way to the lab
+    { id: 'cut_illusioner', cutscene: true, ghost: true, look: 'gizmo', name: 'The Illusioner', lines: [], x: 24, y: 11, dir: 'right' },
+    { id: 'cut_volt', cutscene: true, look: 'bolt', name: 'Worker Volt', lines: [], x: 24, y: 13, dir: 'right' },
     { id: 'ill_chicken',   illusion: 'chicken',   name: 'Illusion Big Cluck', look: 'explorer', x: 9,  y: 8,  dir: 'down', trainer: { team: [['chicken', 1]] } },
     { id: 'ill_horse',     illusion: 'horse',     name: 'Illusion Gallop',    look: 'explorer', x: 26, y: 8,  dir: 'down', trainer: { team: [['horse', 1]] } },
     { id: 'ill_spikeball', illusion: 'spikeball', name: 'Illusion Spiky',     look: 'explorer', x: 9,  y: 17, dir: 'down', trainer: { team: [['spikeball', 1]] } },
@@ -5024,6 +5032,67 @@ MAPS.titanworld = {   // where the last Titan's portal takes you (user's design)
   ],
 };
 for (const n of MAPS.titanworld.npcs) if (n.illusion) { n.boss = n.illusion; n.hp = 1; n.music = 'boss'; n.lines = []; n.after = []; }
+MAPS.illusionjungle = {   // north of the Titan World: an illusion guards the forge where your 5 ribbons become the Key (user's design)
+  name: 'Illusion Jungle', music: 'titanworld', dark: true, bg: '#1d1840',
+  rows: [
+    'JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ',
+    'J............................J',
+    'J............................J',
+    'J.........==========.........J',
+    'JJJJJJJJJJJJJJ=JJJJJJJJJJJJJJJ',
+    'JJJJJJJJJJJJJJ=JJJJJJJJJJJJJJJ',
+    'JJJJJJJJJJJJJJ=JJJJJJJJJJJJJJJ',
+    'J.............=..............J',
+    'J..JJ.........=.........JJ...J',
+    'J..JJ.........==........JJ...J',
+    'J.............==.............J',
+    'J......JJ.....==.....JJ......J',
+    'J......JJ.....==.....JJ......J',
+    'J.............==.............J',
+    'J.............==.............J',
+    'JJJJJJJJJJJJJJ==JJJJJJJJJJJJJJ',
+  ],
+  spawn: { x: 14, y: 14, dir: 'up' },
+  exits: [{ x: 14, y: 15, w: 2, h: 1, to: 'titanworld', tx: 17, ty: 1, dir: 'down' }],
+  doors: [], chests: [], wild: null,
+  labels: [{ tx: 21, ty: 1.2, text: 'THE FORGE' }],
+  npcs: [
+    { id: 'forge', forge: true, name: 'Forge', look: 'explorer', lines: [], x: 14, y: 2, dir: 'down' },
+    { id: 'ill_kai', ghost: true, look: 'champion', name: 'Illusion Kai', x: 14, y: 7, dir: 'down', moveTo: { x: 16, y: 8, dir: 'left' },
+      trainer: { team: [['mango', 65], ['spike', 65], ['shadow', 65], ['tiger', 65], ['snowfox', 65]] },   // Lv 65 (user's number)
+      lines: ['I am the illusion that guards the forge. Beat me, and the forge is yours!'],
+      after: ['The forge is yours. Use it well...'] },
+  ],
+};
+MAPS.illusionlab = {   // east of the Titan World: the Illusioner's lab, where he makes Titans (user's design). Locked until you forge the Key.
+  name: 'Illusioner\'s Lab', music: 'lab', lab: true,
+  rows: [
+    'MMMMMMMMMMMMMMMMMMMMMMMM',
+    'MXXLLLLLLLLLLLLLLLLLLXXM',
+    'MLLLLLLLLLLLLLLLLLLLLLLM',
+    'MLLLLLLLLLLLLLLLLLLLLLLM',
+    'MLLLXXLLLLLLLLLLLLXXLLLM',
+    'MLLLLLLLLLLLLLLLLLLLLLLM',
+    'MMMMMMMMMMMLMMMMMMMMMMMM',
+    'MLLLLLLLLLLLLLLLLLLLLLLM',
+    'MLLLLLLLLLLLLLLLLLLLLLLM',
+    'LLLLLLLLLLLLLLLLLLLLLLLM',
+    'MMMMMMMMMMMMMMMMMMMMMMMM',
+  ],
+  spawn: { x: 1, y: 9, dir: 'right' },
+  exits: [{ x: 0, y: 9, w: 1, h: 1, to: 'titanworld', tx: 34, ty: 12, dir: 'left' }],
+  doors: [], chests: [], wild: null, labels: [],
+  npcs: [
+    { id: 'volt', look: 'bolt', name: 'Worker Volt', x: 11, y: 6, dir: 'down', moveTo: { x: 9, y: 7, dir: 'right' },
+      trainer: { team: [['tiger', 75], ['anaconda', 75], ['snowfox', 75], ['rocky', 75]] },   // Lv 75 (user's number)
+      lines: ['The boss said NOBODY comes in. Not even if you have the Key!'],
+      after: ['Okay, okay... go in. I never liked making Titans anyway.'] },
+    { id: 'illusioner', ghost: true, look: 'gizmo', name: 'The Illusioner', x: 11, y: 3, dir: 'down', onWin: 'illusioner', music: 'boss',
+      trainer: { team: [['chicken', 80], ['horse', 80], ['spikeball', 80]] },   // Lv 80 (user's number)
+      lines: ['So you forged the Key! Hehehe... it doesn\'t matter. My illusion Titans will stop you!'],
+      after: ['No more Titans... for now. Hmph!'] },
+  ],
+};
 MAPS.lab = {
   name: 'Gizmo\'s Lab', music: 'lab', lab: true,
   rows: [
@@ -5475,6 +5544,7 @@ const NOWHERE = { x: -99, y: -99, dir: 'down' };
 function titanHere(n) { return !!(G && G.flags && G.flags.gizmo && !G.flags[n.id]); }   // Titans show up once Dr. Gizmo is beaten, and are gone once they join you
 function npcPos(n) {
   if (n.portal === 'titanworld' && !(G && G.flags && G.flags.titan_ribbon)) return NOWHERE;
+  if (n.cutscene && !(world && world.twCut)) return NOWHERE;   // the Illusioner and his worker only appear in the arrival scene
   if (n.titan) return !titanHere(n) ? NOWHERE : n.spots ? n.spots[Math.min(G.flags[n.id + '_n'] || 0, n.spots.length - 1)] : n;
   if (n.moveTo && G && G.flags && G.flags[n.id]) return n.moveTo;
   return n;
@@ -5662,7 +5732,7 @@ const OWL_QUIZ = [
 // single, openings keep their width and nobody can slip past a gatekeeper. The lab (an indoor map) keeps its size.
 // Code outside the map data that names a written position must convert it with gx(map, x) and gy(map, y).
 // ---------------------------------------------------------------------
-const MAP_SCALE = 1.5, MAP_GROW = {}, NO_GROW = { lab: 1, titanworld: 1 };
+const MAP_SCALE = 1.5, MAP_GROW = {}, NO_GROW = { lab: 1, titanworld: 1, illusionjungle: 1, illusionlab: 1 };
 function growAxis(n, blocked) {
   const want = Math.round(n * (MAP_SCALE - 1)), dup = new Array(n).fill(false);
   for (let k = 0; k < want; k++) {
@@ -5793,7 +5863,7 @@ async function showTasks() {
 }
 function goalText() {
   if (!G) return '';
-  if (G.flags.gizmo) return titansWon() < TITANS.length ? 'Goal: Beat the Titans (' + titansWon() + '/' + TITANS.length + '): Farm, Canyon, Dunes, Jungle, and one you must fish for at the Lake.' : (G.flags.titan_ribbon ? 'Goal: Fight illusion Titans in the Titan World to raise your pets to Lv 100! (Portal in Pawsville.)' : 'Goal: You tamed every Titan!');
+  if (G.flags.gizmo) return titansWon() < TITANS.length ? 'Goal: Beat the Titans (' + titansWon() + '/' + TITANS.length + '): Farm, Canyon, Dunes, Jungle, and one you must fish for at the Lake.' : (!G.flags.titan_ribbon ? 'Goal: You tamed every Titan!' : !G.flags.illusion_key ? 'Goal: Beat the illusion in the Illusion Jungle and forge your 5 ribbons into the Key.' : !G.flags.illusioner ? 'Goal: Use the Key to open the lab of the Illusioner, east of the Titan World, and stop him!' : 'Goal: You beat the game! Press X to summon a portal, and raise your pets to Lv 100.');
   if (G.flags.maple) return 'Goal: Stop Dr. Gizmo! His lab is just past the summit of Frosty Peak.';
   const r = ribbonCount();
   if (r < 4) return 'Goal: Win the 4 Trail Ribbons (' + r + '/4) from the Farm, Lake, Dunes and Jungle guardians.';
@@ -5889,7 +5959,7 @@ function hasSave() { return !!loadGame(); }
 // ---------------------------------------------------------------------
 const KEYMAP = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyE: 'ok', Escape: 'back', KeyQ: 'back', KeyM: 'mute', KeyF: 'full', KeyV: 'emote', KeyH: 'home', KeyN: 'music', KeyT: 'theme',
+  Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyE: 'ok', Escape: 'back', KeyQ: 'back', KeyM: 'mute', KeyF: 'full', KeyV: 'emote', KeyH: 'home', KeyX: 'portal', KeyN: 'music', KeyT: 'theme',
 };
 const DIR_KEYS = ['up', 'down', 'left', 'right'];
 const held = {};
@@ -6281,6 +6351,25 @@ const world = {
   turnDelay: 0, camX: 0, camY: 0, banner: 0, sinceBattle: 99, bumpCd: 0, npcDir: {}, chestAnim: null, ambT: 300,
 };
 const HOME = { x: gx('pawsville', 5), y: gy('pawsville', 6) };   // the path tile in front of your house
+// The power of the portals (after beating the Illusioner): press X (or Menu > Portal) and pick a place to go.
+const PORTAL_PLACES = [['pawsville', 'Pawsville (home)'], ['farm', 'Sunny Farm'], ['lake', 'Splash Lake'], ['meadow', 'Meadow Path'], ['dunes', 'Sunny Dunes'], ['canyon', 'Pebble Canyon'],
+  ['woods', 'Whisker Woods'], ['jungle', 'Parrot Jungle'], ['marsh', 'Misty Marsh'], ['peak', 'Frosty Peak'], ['titanworld', 'Titan World']];
+async function summonPortal() {
+  if (!G.flags.portal_power) return false;
+  const i = await choose(PORTAL_PLACES.map(p => p[1]).concat(['Cancel']), { cancel: PORTAL_PLACES.length, prompt: 'Where should the portal take you?' });
+  if (i >= PORTAL_PLACES.length) return false;
+  const [k] = PORTAL_PLACES[i];
+  world.hideHero = true;
+  await new Promise(r => { const ps = push(new PortalPullScreen(r)); ps.t = 40; });
+  await fadeTo(1, 10, '#cfa8f2');
+  world.hideHero = false;
+  if (k === 'pawsville') enterMap('pawsville', HOME.x, HOME.y, 'down');
+  else enterMap(k, MAPS[k].spawn.x, MAPS[k].spawn.y, MAPS[k].spawn.dir);
+  playMusic(mapMusic());
+  await fadeTo(0, 18, '#cfa8f2');
+  saveGame();
+  return true;
+}
 async function goHome() {
   if (world.mapId === 'pawsville' && G.x === HOME.x && G.y === HOME.y) { await say('You\'re already standing in front of your house!'); return false; }
   if (!(await yesNo('Go back home to your house in Pawsville?'))) return false;
@@ -6331,6 +6420,7 @@ const overworld = {
     if (!busy && --world.ambT <= 0) { world.ambT = rint(240, 600); sfx(AMBIENT[world.mapId]); }
     if (busy) { world.wasMoving = false; return; }
     if (G && isChristmas() && !G.flags['xmas_' + new Date().getFullYear()]) { runScript(christmasGift); return; }
+    if (G && world.mapId === 'titanworld' && G.flags.titan_ribbon && !G.flags.tw_intro) { runScript(illusionerIntro); return; }
     if (world.moving) {
       world.mt += 1 / 8;
       if (world.mt < 1) return;
@@ -6343,6 +6433,7 @@ const overworld = {
         if (a === 'ok') { interact(); return; }
         if (a === 'back') { runScript(pauseMenu); return; }
         if (a === 'home') { runScript(goHome); return; }
+        if (a === 'portal') { runScript(summonPortal); return; }
       }
     }
     const d = heldDir();
@@ -6368,6 +6459,11 @@ function onStep() {
   const m = world.map;
   if (m === MAPS[DISCO.map]) playMusic(mapMusic());   // stepping onto or off the dance floor (no change if it is the same song)
   const ex = exitAt(m, G.x, G.y);
+  if (ex && ex.needs && !G.flags[ex.needs]) {   // a locked way: the Illusioner's lab needs the Key
+    G.x = world.fx; G.y = world.fy; G.dir = OPPOSITE[G.dir] || 'down';
+    runScript(() => say('The door to the Illusioner\'s lab is sealed with a strange lock. You need the Key! Forge it in the Illusion Jungle.'));
+    return;
+  }
   if (ex) {
     runScript(async () => {
       await fadeTo(1, 10);
@@ -6594,6 +6690,7 @@ class FishingScreen {
   hint() { const A = touchUI ? 'A' : 'Enter/E'; return (this.phase === 'bite' ? 'A bite! Press ' + A + ' in the green!' : 'Waiting for a bite...') + '   ' + hintKeys() + ': stop'; }
 }
 async function goFishing(fx, fy) {
+  if (titanRealm()) { await say('The pink water is too strange to fish in. ' + ITEM_BAN); return; }
   if (!G.bag.rod) { await say('Fish are swimming in the water! To catch one you need a Fishing Rod. The Pet Shop sells one for ' + ITEMS.rod.price + ' coins.'); return; }
   sfx('throw');
   const res = await new Promise(r => push(new FishingScreen(fx, fy, r)));
@@ -6654,6 +6751,33 @@ async function usePortal(npc) {
 }
 // Illusion Titans: echoes of the Titans you beat, always the level of your best pet, to train against. Beat one as often as you like; they never join you.
 function bestPetLv() { return G ? Math.max(1, ...G.party.concat(G.pen).map(p => p.lv)) : 1; }   // an illusion matches your strongest pet (user's rule)
+// The forge: once the illusion guarding it is beaten, your 5 ribbons become the Key to the Illusioner's lab.
+async function useForge() {
+  if (G.flags.illusion_key) { await say('The forge glows softly. You already forged the Key!'); return; }
+  if (!G.flags.ill_kai) { await say('The forge is hot, but an illusion guards it. Beat the illusion first!'); return; }
+  if (allRibbons() < 5) { await say('You need all 5 ribbons to forge the Key.'); return; }
+  if (!await yesNo('Forge your 5 ribbons into the Key?')) return;
+  sfx('zap'); await wait(20); sfx('chest');
+  G.flags.illusion_key = true; saveGame();
+  await say('CLANG! CLANG! Your 5 ribbons glow and melt together into a shining Key!');
+  await say('Now go east, to the Illusioner\'s lab, and stop him making more Titans!');
+}
+// Arriving in the Titan World for the first time: the Illusioner and his worker are talking (user's script).
+async function illusionerIntro() {
+  G.flags.tw_intro = true;
+  world.twCut = true;
+  await wait(30);
+  await say('Hehehe! My illusion machine works! I\'m making MORE Titans!', 'The Illusioner');
+  await say('Boss... someone could forge a Key with all 5 ribbons. Then they could open the lab!', 'Worker Volt');
+  await say('Ok, just make sure no one comes in, even if they have the Key!', 'The Illusioner');
+  sfx('teleport');
+  await fadeTo(0.8, 12, '#cfa8f2'); world.twCut = false; await fadeTo(0, 12, '#cfa8f2');   // they vanish into the lab
+  await say('Forge your ribbons into a Key to unlock the Illusioner\'s lab and stop him from making more Titans!');
+  await say('The place to forge is the Illusion Jungle, to the north, but you have to fight an illusion first. Careful: all items are banned in the Titan World!');
+  saveGame();
+}
+function titanRealm() { return !!G && ['titanworld', 'illusionjungle', 'illusionlab'].includes(G.map); }   // all items are banned here (user's rule)
+const ITEM_BAN = 'Items don\'t work in the Titan World!';
 async function illusionFight(npc) {
   const sp = npc.trainer.team[0][0], lv = bestPetLv();
   npc.trainer.team[0][1] = lv;
@@ -6730,6 +6854,21 @@ async function danceOff(npc) {
   saveGame();
 }
 // A Titan battle: one huge pet with extra HP, no treats and no Bandages. Win and it joins you (the monkey only after four wins).
+// Beating a Titan fills your team with its power: all your pets (party and Pet Pen) grow 5 levels (user's rule; up to the Lv 100 cap).
+const TITAN_BOOST = 5;
+async function titanLevelUp() {
+  sfx('levelUp');
+  await say('The Titan\'s power flows into your pets! All your pets grow ' + TITAN_BOOST + ' levels!');
+  for (const p of G.party.concat(G.pen)) {
+    const to = Math.min(levelCap(), p.lv + TITAN_BOOST); if (p.lv >= to) continue;
+    const hp0 = p.hp; let need = -p.xp; for (let l = p.lv; l < to; l++) need += toNext(l);
+    if (p.hp <= 0) p.hp = 1;   // a tired pet still grows
+    const ev = gainXP(p, need); if (hp0 <= 0) p.hp = 0;
+    if (G.party.includes(p)) await say(petName(p) + ' grew to Lv ' + p.lv + '!');   // pets in the Pen grow quietly
+    for (const x of ev) if (x.t === 'learn' && G.party.includes(p)) await say(petName(p) + ' learned ' + MOVES[x.move].name + '!');
+  }
+  for (const p of G.party.slice()) if (canEvolve(p)) await evolveScene(p);
+}
 async function titanFight(t) {
   const n = G.flags[t.id + '_n'] || 0;
   if (t.spots && n > 0) await say(t.name + ' hoots and beats its chest. Round ' + (n + 1) + ' of ' + t.spots.length + '!');
@@ -6745,6 +6884,7 @@ async function titanFight(t) {
     return false;
   }
   G.flags[t.id] = true;
+  await titanLevelUp();
   const pet = createPet(t.sp, t.lv, MAX_LV);
   sfx('catchOk');
   G.stats.caught++;
@@ -6763,6 +6903,7 @@ async function talkTo(npc) {
   if (npc.titan) { await titanFight(npc); return; }
   if (npc.portal) { await usePortal(npc); return; }
   if (npc.illusion) { await illusionFight(npc); return; }
+  if (npc.forge) { await useForge(); return; }
   if (npc.dancer) { await danceOff(npc); return; }
   if (npc.trainer && !G.flags[npc.id] && npc.needsRibbons && ribbonCount() < npc.needsRibbons) {
     await say('Hello, {name}. I only battle trainers who have earned all 4 Trail Ribbons.', npc.name);
@@ -6868,6 +7009,25 @@ const STORY_SCRIPTS = {
     sfx('heal');
     await stepAside(npc);
     await say(STORY.championStep, npc.name);
+  },
+  async illusioner(npc) {
+    await say('Nooo! My illusion machine!', npc.name);
+    sfx('zap');
+    await fadeTo(0.8, 14, '#cfa8f2'); await fadeTo(0, 14, '#cfa8f2');
+    await say('The Illusioner fades away like a bad dream, and his machine sputters to a stop. No more Titans will be made!');
+    G.flags.illusioner = true;
+    await say('You beat the game, {name}! Congratulations!');
+    // A portal opens and takes you home; from now on you can summon one yourself (user's design).
+    world.hideHero = true;
+    await new Promise(r => push(new PortalPullScreen(r)));
+    await fadeTo(1, 12, '#cfa8f2');
+    world.hideHero = false;
+    enterMap('pawsville', HOME.x, HOME.y, 'down');
+    playMusic(mapMusic());
+    await fadeTo(0, 20, '#cfa8f2');
+    G.flags.portal_power = true;
+    saveGame();
+    await say('You now have the power of the portals! Summon a portal by pressing ' + (touchUI ? 'the Portal button in the Menu' : 'X') + ' and choose where you want to go.');
   },
   async gizmo(npc) {
     for (const l of STORY.gizmoWin) await say(l, npc.name);
@@ -7257,6 +7417,15 @@ function drawPortal(x, y) {
   ctx.globalAlpha = 1;
   for (let k = 0; k < 8; k++) { const a = t / 18 + k * 0.785, rr = 8 + ((t / 2 + k * 5) % 14); ctx.fillStyle = k % 2 ? '#fff29a' : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * rr * 0.8), Math.round(y + Math.sin(a) * rr), 2, 2); }   // sparks swirling around it
 }
+// The forge in the Illusion Jungle: a stone anvil on a glowing fire.
+function drawForge(X, Y) {
+  const fl = Math.floor(frame / 8) % 3;
+  drawShadow(X + 8, Y + 14, 20, 5);
+  ctx.fillStyle = '#3a2630'; ctx.fillRect(X - 3, Y + 4, 22, 11); ctx.fillStyle = '#6f5a80'; ctx.fillRect(X - 2, Y + 5, 20, 9);   // the stone base
+  ctx.fillStyle = ['#ffd94a', '#ffae48', '#e8493f'][fl]; ctx.fillRect(X + 2, Y + 8, 12, 5); ctx.fillStyle = ['#e8493f', '#ffd94a', '#ffae48'][fl]; ctx.fillRect(X + 5, Y + 6 - fl, 6, 3);   // the fire
+  ctx.fillStyle = '#232a4a'; ctx.fillRect(X - 1, Y - 6, 18, 5); ctx.fillRect(X + 4, Y - 1, 8, 5); ctx.fillStyle = '#6f5a80'; ctx.fillRect(X, Y - 6, 16, 1);   // the anvil
+  if (G.flags.illusion_key) { ctx.fillStyle = '#ffd94a'; ctx.fillRect(X + 6, Y - 10, 4, 4); ctx.fillRect(X + 9, Y - 9, 5, 2); }   // the Key, once forged
+}
 function drawWorld() {
   const m = world.map;
   const cx = Math.round(world.camX), cy = Math.round(world.camY);
@@ -7297,6 +7466,8 @@ function drawWorld() {
     if (n.titan || n.illusion || n.portal) drawPortal(q.x * TS - cx + 8, q.y * TS - cy - 2);   // the strange portal the Titan came out of (or a portal between worlds)
     if (n.portal) { if (Math.floor(frame / 30) % 2 === 0) drawText('?', q.x * TS - cx + 6, q.y * TS - cy - 30, '#fff29a', 1, COL.border); } else
     if (n.boss) { drawShadow(q.x * TS - cx + 8, q.y * TS - cy + 14, 24, 7); if (n.illusion) ctx.globalAlpha = 0.62 + Math.sin(frame / 25) * 0.12; ctx.drawImage(PET_SPR[n.boss], q.x * TS - cx - 8, q.y * TS - cy - 17 + (Math.floor(frame / 32) % 2));  ctx.globalAlpha = 1; }   // a boss is a pet twice the usual size
+    else if (n.forge) drawForge(q.x * TS - cx, q.y * TS - cy);
+    else if (n.ghost) { ctx.globalAlpha = 0.6 + Math.sin(frame / 25) * 0.12; drawChar(n.look, d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy); ctx.globalAlpha = 1; }   // an illusion: see-through and shimmering
     else drawChar(n.look, n.dancer ? ['down', 'left', 'down', 'right'][Math.floor(frame / 60 * SONGS.disco.bpm / 60) % 4] : d, idleFrame(q.x * 3 + q.y), q.x * TS - cx, q.y * TS - cy - (n.dancer ? discoHop() : 0));   // disco dancers jump on the beat
     if (n.trainer && !n.illusion && !G.flags[n.id] && Math.floor(frame / 30) % 2 === 0) drawText('!', q.x * TS - cx + 6, q.y * TS - cy - 21, COL.red, 1, COL.paper);
     const task = QUEST_BY_GIVER[n.id];
@@ -7366,11 +7537,15 @@ async function pauseMenu() {
   sfx('menu');
   let start = 0;
   for (;;) {
-    const i = await choose(['Pets', 'Bag', 'Tasks', 'Go Home', 'Customize', 'Jukebox', 'Music Theme', 'Save', 'Controls', 'Close'], {
-      x: W - 102, y: 22, minW: 96, cancel: 9, start, title: G.coins + ' coins',
+    const rows = ['Pets', 'Bag', 'Tasks', 'Go Home'].concat(G.flags.portal_power ? ['Portal'] : [], ['Customize', 'Jukebox', 'Music Theme', 'Save', 'Controls', 'Close']);
+    const pick0 = await choose(rows, {
+      x: W - 102, y: 22, minW: 96, cancel: rows.length - 1, start, title: G.coins + ' coins',
       info: () => goalText() + '\nRibbons: ' + allRibbons() + '/' + (G.flags.gizmo ? 5 : 4) + '   Tasks: ' + QUESTS.filter(q => questState(q) === 'done').length + '/' + QUESTS.length + '   Pets: ' + G.stats.caught + '   Chests: ' + Object.keys(G.chests).length + '/' + ALL_CHESTS.length + '   Time: ' + fmtTime(G.stats.time),
     });
-    start = i;
+    start = pick0;
+    const row = rows[pick0];
+    if (row === 'Portal') { if (await summonPortal()) return; continue; }
+    const i = ['Pets', 'Bag', 'Tasks', 'Go Home', 'Customize', 'Jukebox', 'Music Theme', 'Save', 'Controls', 'Close'].indexOf(row);
     if (i === 0) await petsMenu();
     else if (i === 1) await bagMenu(false);
     else if (i === 2) await showTasks();
@@ -7413,7 +7588,7 @@ async function showControls() {
     return;
   }
   await say('Arrows or WASD: walk and move the cursor.\nEnter, Space or E: talk, open, confirm.\nQ or Esc: back, open this menu.');
-  await say('V: emote! Show a heart, star, music note or happy face. In battle your pet celebrates.\nH: go home (it asks first).');
+  await say('V: emote! Show a heart, star, music note or happy face. In battle your pet celebrates.\nH: go home (it asks first).' + (G && G.flags.portal_power ? '  X: summon a portal.' : ''));
   await say('M: mute everything.  N: music on/off (sound effects stay on).\nF: fullscreen on/off.  Menu, Jukebox, Left/Right: 8-bit, Mix or 16-bit sound.');
   await say('Rename and dress up your pets: Menu, Pets, then pick a pet.\nListen to every song: Menu, Jukebox.');
 }
@@ -7523,6 +7698,7 @@ const NO_BANDAGE_TEXT = 'No Bandages in this big battle! Your pets must win on t
 const FISH_HOW = 'To fish, stand at the edge of some water, face it and press the Talk button. Then wait for a bite!';
 // Returns true if an item was used (in battle this uses the turn).
 async function bagMenu(inBattle, battle) {
+  if (titanRealm()) { await say(ITEM_BAN); return false; }
   for (;;) {
     const keys = bagKeys(), n = keys.length;
     const wild = inBattle && battle.wild ? battle.enemy : null;
@@ -9006,7 +9182,7 @@ function runSelfTest() {
       const s = flood(m);
       for (const n of m.npcs) {
         const q = npcPos(n);
-        if (n.titan || n.portal === 'titanworld') { met.add(n.id); continue; }   // Titans and the Titan World portal are checked on their own, below
+        if (n.titan || n.portal === 'titanworld' || n.cutscene) { met.add(n.id); continue; }   // Titans and the Titan World portal are checked on their own, below
         if (!met.has(n.id) && Object.values(DIRS).some(d => s.has((q.x + d[0]) + ',' + (q.y + d[1])))) { met.add(n.id); if (n.trainer) { G.flags[n.id] = true; more = true; } }
       }
     }
@@ -9046,7 +9222,7 @@ function runSelfTest() {
       if (!reach(d.x, d.y)) mErr.push(d.kind + ' door unreachable');
       if (bad(d.x, d.y + 1)) mErr.push(d.kind + ' door has no free tile in front');
     }
-    for (const n of m.npcs) { if (n.titan || n.portal === 'titanworld') continue; const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
+    for (const n of m.npcs) { if (n.titan || n.portal === 'titanworld' || n.cutscene) continue; const q = npcPos(n); if (!TILE_INFO[tileAt(m, q.x, q.y)].walk) mErr.push(n.id + ' stands in a wall'); if (!nextTo(q.x, q.y)) mErr.push(n.id + ' cannot be reached'); }
     for (const c of m.chests) { if (!TILE_INFO[tileAt(m, c.x, c.y)].walk) mErr.push(c.id + ' in a wall'); if (!nextTo(c.x, c.y)) mErr.push(c.id + ' cannot be reached'); }
     for (const n of m.npcs) if (n.moveTo && (!TILE_INFO[tileAt(m, n.moveTo.x, n.moveTo.y)].walk || exitAt(m, n.moveTo.x, n.moveTo.y))) mErr.push(n.id + ' steps aside into a wall');
     check('Map "' + m.name + '" (' + w + 'x' + h + ') is valid and fully reachable', !mErr.length, mErr.slice(0, 4).join('; '));
@@ -9662,7 +9838,7 @@ function runSelfTest() {
   }
   check('Harder but fair: a typical team wins ' + curve.join(', '), curveOK, curve.join(', '));
   // Titans: six pets a few levels below the Titan should have a fair fight (the level a team would have from the stronger wild pets nearby).
-  { const tc = []; let tOK = true;
+  { const tc = []; let tOK = true;   // (the Titans' levels are the user's; this only checks they stay beatable)
     for (const [id, lv] of [['titan_chicken', 30], ['titan_horse', 35], ['titan_spikeball', 40], ['titan_monkey', 45], ['titan_whale', 52]]) {
       const t = TITANS.find(q => q.id === id); let wins = 0;
       for (let i = 0; i < 200; i++) {
@@ -9673,6 +9849,18 @@ function runSelfTest() {
       const pct = Math.round(wins / 2); tc.push(t.name + ' ' + pct + '%'); if (pct < 35 || pct > 92) tOK = false;
     }
     check('Titans are tough but beatable: six pets a few levels lower win ' + tc.join(', '), tOK, tc.join(', '));
+    // The Titan World's trainers (user's levels): a team trained up to about Lv 85 (the Titans add 5 levels each, and illusion Titans give plenty of XP) must be able to win.
+    { const ic = []; let iOK = true;
+      for (const [k, id] of [['illusionjungle', 'ill_kai'], ['illusionlab', 'volt'], ['illusionlab', 'illusioner']]) {
+        const n = MAPS[k].npcs.find(q => q.id === id); let wins = 0; const lv = 85;
+        for (let i = 0; i < 200; i++) {
+          const team = Array.from({ length: 6 }, () => { let sp = pick(allSp); while (SPECIES[sp].evo && lv >= SPECIES[sp].evoLv) sp = SPECIES[sp].evo; return createPet(sp, lv, MAX_LV); });
+          if (simTeams(team, n.trainer.team.map(([sp, l]) => createPet(sp, l, MAX_LV)))) wins++;
+        }
+        const pct = Math.round(wins / 2); ic.push(n.name + ' (Lv ' + n.trainer.team[0][1] + ') ' + pct + '%'); if (pct < 35) iOK = false;
+      }
+      check('Titan World trainers (Lv 65, 75, 80) are beatable: six Lv 85 pets win ' + ic.join(', '), iOK && ['ill_kai', 'volt', 'illusioner'].map(id => ['illusionjungle', 'illusionlab'].map(k => MAPS[k].npcs.find(q => q.id === id)).find(Boolean).trainer.team.every(t => t[1] === { ill_kai: 65, volt: 75, illusioner: 80 }[id])), ic.join(', '));
+    }
   }
   check('Every type beats at least one type and loses to at least one', TYPES.every(t => BEATS[t].length > 0 && weakTo(t).length > 0) && typeMult('Parrot', 'Lizard') === 1.5 && typeMult('Lizard', 'Cat') === 1.5 && typeMult('Cat', 'Parrot') === 1.5, 'unbalanced chart');
   check('Type chart produces super-effective hits', superCount > 0 && typeMult('Dog', 'Cat') === 1.5 && typeMult('Cat', 'Dog') === 0.67 && typeMult('Dog', 'Hamster') === 1 && typeMult('Normal', 'Cat') === 1, 'type chart wrong');
@@ -10062,6 +10250,13 @@ function devView(v) {
   else if (v === 'portal') { G.flags.gizmo = true; G.name = 'Sam'; push(overworld); enterMap('pawsville', HOME.x, HOME.y + 2, 'down'); world.banner = 0; world.hideHero = true; const s2 = push(new PortalPullScreen(() => {})); s2.t = +(location.hash.split('&')[1] || 80); s2.update = () => {}; }   // #view=portal&<frame>
   else if (v === 'portalinside') { push({ opaque: true, update() {}, draw() { drawPortalInside(30); }, hint() { return ''; } }); }   // #view=portalinside
   else if (v === 'titanworld') { G.flags.gizmo = true; G.flags.titan_ribbon = true; G.name = 'Sam'; push(overworld); enterMap('titanworld', MAPS.titanworld.spawn.x, MAPS.titanworld.spawn.y, 'up'); world.banner = 0; if (location.hash.includes('msg')) { runScript(async () => { await say('You have been taken to the Titan World!'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); } }   // #view=titanworld[&msg]
+  else if (v === 'twintro') { G.flags.gizmo = true; G.flags.titan_ribbon = true; G.name = 'Sam'; push(overworld); enterMap('titanworld', 18, 16, 'up'); world.banner = 0; world.twCut = true; G.flags.tw_intro = true; runScript(async () => { await say('Hehehe! My illusion machine works! I\'m making MORE Titans!', 'The Illusioner'); }); setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }   // #view=twintro
+  else if (v === 'illjungle') { G.flags.gizmo = true; G.flags.titan_ribbon = true; G.flags.tw_intro = true; push(overworld); enterMap('illusionjungle', 14, 9, 'up'); world.banner = 0; }   // #view=illjungle
+  else if (v === 'illlab') { G.flags.gizmo = true; G.flags.titan_ribbon = true; G.flags.tw_intro = true; G.flags.illusion_key = true; push(overworld); enterMap('illusionlab', 11, 8, 'up'); world.banner = 0; }   // #view=illlab
+  else if (v === 'portalpower') { G.flags.gizmo = G.flags.titan_ribbon = G.flags.illusioner = G.flags.portal_power = true; G.name = 'Sam'; push(overworld); enterMap('pawsville', HOME.x, HOME.y, 'down'); world.banner = 0;   // #view=portalpower[&list|&beat]
+    const beat = location.hash.includes('beat');
+    if (location.hash.includes('list')) runScript(summonPortal); else runScript(async () => { await say(beat ? 'You beat the game, {name}! Congratulations!' : 'You now have the power of the portals! Summon a portal by pressing X and choose where you want to go.'); });
+    setTimeout(() => { const m = topScreen(); if (m instanceof MessageScreen) m.shown = 999; }, 50); }
   else if (v === 'twportal') { G.flags.gizmo = true; G.flags.titan_ribbon = true; push(overworld); const p2 = MAPS.pawsville.npcs.find(n => n.id === 'portal_tw'); enterMap('pawsville', p2.x, p2.y + 2, 'up'); world.banner = 0; }   // #view=twportal
   else if (v === 'disco') { push(overworld); enterMap('pawsville', gx('pawsville', 13), gy('pawsville', 20), 'up'); world.banner = 0; }   // #view=disco
   else if (v === 'danceoff') { G.name = 'Sam'; const n = MAPS.pawsville.npcs.find(q => q.id === 'bob'), d = push(new DanceOffScreen(n, () => {})); d.t = DANCE.count * 60 + 900; d.me = 97; d.them = 104; d.meHop = 4; }   // #view=danceoff
@@ -10619,15 +10814,17 @@ async function runSmoke() {
       enterMap('farm', hen.x, hen.y + 1, 'up'); await wait(5);
       const hidden = !npcAt(MAPS.farm, hen.x, hen.y) && isWalkable(MAPS.farm, hen.x, hen.y);
       G.flags.gizmo = true; G.bag.rod = 1; G.bag.bandage = 5;
-      G.party = [createPet('tiger', 100, MAX_LV), createPet('tiger', 100, MAX_LV)];
+      const grower = createPet('cream', 40, MAX_LV);   // a Lv 40 pet that should grow 10 levels per Titan
+      G.party = [createPet('tiger', 100, MAX_LV), createPet('tiger', 100, MAX_LV), grower];
       ok('Titans stay hidden until Dr. Gizmo is beaten, then the giant chicken stands in Sunny Farm', hidden && npcAt(MAPS.farm, hen.x, hen.y) === hen);
       runScript(() => talkTo(hen));
       await mash(() => topScreen() instanceof ActionMenu, 300);
       const BB = stack.find(q => q instanceof BattleScreen), e = BB && BB.enemy;
       const fair = !!e && e.sp === 'chicken' && e.lv === 35 && maxHp(e) > petStats(e).hp && noBandages(BB.o.trainer) && !BB.wild;
       await winIt(); await noNick();
+      ok('Beating a Titan grows all your pets 5 levels (Lv 40 -> 45 or a bit more with battle XP; Lv 100 stays 100)', grower.lv >= 45 && grower.lv <= 47 && G.party[0].lv === 100);
       ok('Beating the Lv 35 Titan makes it join you, and it leaves the map', fair && G.party.some(q => q.sp === 'chicken' && q.lv === 35 && q.hp === maxHp(q)) && G.flags.titan_chicken === true && !npcAt(MAPS.farm, hen.x, hen.y) && G.bag.bandage === 5);
-      const seenAt = [];
+      const seenAt = []; let lv3 = 0;
       for (let r = 0; r < 4; r++) {
         const q = npcPos(monkey); seenAt.push(q.x + ',' + q.y);
         enterMap('jungle', q.x, q.y + 1, 'up'); await wait(5);
@@ -10636,8 +10833,9 @@ async function runSmoke() {
         await winIt();
         if (r < 3) await mash(idle, 60); else await noNick();
         if (r === 2 && (G.flags.titan_monkey || G.party.some(p2 => p2.sp === 'monkey'))) seenAt.push('joined too early');
+        if (r === 2) lv3 = grower.lv;
       }
-      ok('The monkey swings to a new tree after each win and joins after the fourth', new Set(seenAt).size === 4 && G.flags.titan_monkey === true && G.party.some(q => q.sp === 'monkey' && q.lv === 50));
+      ok('The monkey swings to a new tree after each win; only the fourth win joins it and grows your pets 5 levels', new Set(seenAt).size === 4 && lv3 < 52 && grower.lv >= lv3 + 5 && G.flags.titan_monkey === true && G.party.some(q => q.sp === 'monkey' && q.lv === 50));
       const lake = MAPS.lake; let spot = null;
       for (let y = 1; y < lake.rows.length - 1 && !spot; y++) for (let x = 1; x < lake.rows[y].length - 1 && !spot; x++) if (tileAt(lake, x, y) === '~' && isWalkable(lake, x, y + 1) && !npcAt(lake, x, y + 1)) spot = { x, y: y + 1 };
       for (const n of lake.npcs) if (n.sight) G.flags[n.id] = true;
@@ -10673,12 +10871,15 @@ async function runSmoke() {
       // Illusion Titans: battle one, it stays (you can fight it again) and never joins; the portals switch worlds both ways.
       const ill = MAPS.titanworld.npcs.find(n => n.id === 'ill_chicken'), iq = npcPos(ill), party0 = G.party.length;
       enterMap('titanworld', iq.x, iq.y + 1, 'up'); await wait(5);
+      const realLevelUp = titanLevelUp; let boosts = 0; titanLevelUp = async () => { boosts++; };   // count any 10-level boosts during the illusion fight
       runScript(() => talkTo(ill));
       for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) { await key('Enter'); await wait(4); }
       await key('Enter');                                                                     // Yes, battle it
       await mash(() => topScreen() instanceof ActionMenu, 300);
       const IB = stack.find(q => q instanceof BattleScreen), ie = IB && IB.enemy;
       await winIt(); await mash(idle, 80);
+      titanLevelUp = realLevelUp;
+      ok('Illusion Titans never give the 5-level boost (only real Titans do)', boosts === 0);
       ok('An illusion Titan is the level of your best pet, can be battled again and again, and never joins you', !!ie && ie.sp === 'chicken' && ie.lv === bestPetLv() && ie.lv === 100 && G.party.length === party0 && npcPos(ill) === ill && !G.flags.ill_chicken);
       const home = MAPS.titanworld.npcs.find(n => n.portal === 'pawsville'), hq = npcPos(home);
       enterMap('titanworld', hq.x, hq.y - 1, 'down'); await wait(5);
@@ -10688,6 +10889,45 @@ async function runSmoke() {
       enterMap('pawsville', tq.x, tq.y + 1, 'up'); await wait(5);
       runScript(() => talkTo(tw)); for (let i = 0; i < 40 && !(topScreen() instanceof ChoiceScreen); i++) await wait(4); await key('Enter'); await mash(idle, 120);
       ok('Portals in Pawsville and the Titan World let you switch worlds', inTown && G.map === 'titanworld');
+      // The Illusioner: the arrival scene, items banned, the lab locked, the illusion at the forge, forging the Key, the worker and the Illusioner.
+      for (const id of RIBBON_IDS) G.flags[id] = true;
+      G.party = [createPet('tiger', 100, MAX_LV), createPet('tiger', 100, MAX_LV)]; delete G.flags.tw_intro;
+      const scaled0 = ['illusionjungle', 'illusionlab'].flatMap(k => MAPS[k].npcs.filter(n => n.trainer && !n.illusion)).map(n => [n, n.trainer.team.map(t => t.slice())]); scaled0.forEach(([n]) => { n.trainer.team = n.trainer.team.map(([sp]) => [sp, 30]); });   // weaker foes, just for this test
+      const lines2 = [];
+      const read = async (until, max = 400) => { for (let i = 0; i < max && !until(); i++) { const t = topScreen(); if (t instanceof MessageScreen) lines2.push(t.pages.flat().join(' ')); if (!idle()) await key('Enter'); await wait(4); } };   // presses A through messages, Yes, and battles (Fight, first move)
+      enterMap('titanworld', MAPS.titanworld.spawn.x, MAPS.titanworld.spawn.y, 'up'); await wait(6);
+      await read(() => idle() && G.flags.tw_intro);
+      const intro = G.flags.tw_intro && !world.twCut && lines2.some(l => l.includes('making MORE Titans')) && lines2.some(l => l.includes('5 ribbons')) && lines2.some(l => l.includes('even if they have the Key')) && lines2.some(l => l.includes('Illusion Jungle')) && lines2.some(l => l.includes('items are banned'));
+      runScript(() => bagMenu(false)); await wait(6);
+      const banned = topScreen() instanceof MessageScreen && topScreen().pages.flat().join(' ').includes('Items don');
+      await mash(idle, 40);
+      enterMap('titanworld', 34, 12, 'right'); await wait(5);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' })); await wait(14); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' })); await wait(6);
+      const locked = G.map === 'titanworld' && topScreen() instanceof MessageScreen && topScreen().pages.flat().join(' ').includes('need the Key');
+      await mash(idle, 40);
+      const forge = MAPS.illusionjungle.npcs.find(n => n.forge), kai = MAPS.illusionjungle.npcs.find(n => n.id === 'ill_kai');
+      enterMap('illusionjungle', forge.x, forge.y + 1, 'up'); await wait(5);
+      runScript(() => talkTo(forge)); await wait(6);
+      const guarded = topScreen() instanceof MessageScreen && topScreen().pages.flat().join(' ').includes('illusion guards');
+      await mash(idle, 40);
+      enterMap('illusionjungle', kai.x, kai.y + 1, 'up'); await wait(5);
+      runScript(() => talkTo(kai)); await mash(() => topScreen() instanceof ActionMenu, 300);
+      const KB = stack.find(q => q instanceof BattleScreen), kaiLv = KB && KB.enemy.lv;
+      await read(() => idle() && G.flags.ill_kai, 3000);
+      enterMap('illusionjungle', forge.x, forge.y + 1, 'up'); await wait(5);
+      runScript(() => talkTo(forge)); await read(() => idle() && G.flags.illusion_key);
+      enterMap('titanworld', 34, 12, 'right'); await wait(5);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' })); await wait(14); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' })); await wait(40);
+      const inLab = G.map === 'illusionlab';
+      for (const id of ['volt', 'illusioner']) { const n = MAPS.illusionlab.npcs.find(q => q.id === id), q = npcPos(n); enterMap('illusionlab', q.x, q.y + 1, 'up'); await wait(5); runScript(() => talkTo(n)); await mash(() => topScreen() instanceof ActionMenu, 300); await read(() => idle() && G.flags[id], 3000); }
+      const atHome = G.map === 'pawsville' && G.x === HOME.x && G.y === HOME.y && G.flags.portal_power === true && lines2.some(l => l.includes('You beat the game')) && lines2.some(l => l.includes('power of the portals'));
+      await key('KeyX'); await wait(6);                                                            // X: summon a portal
+      const asked = topScreen() instanceof ChoiceScreen && topScreen().opts.some(o => (o.label || o) === 'Frosty Peak');
+      for (let k = 0; k < PORTAL_PLACES.findIndex(p2 => p2[0] === 'peak'); k++) await key('ArrowDown');
+      await key('Enter'); await mash(() => idle() && G.map === 'peak', 200);
+      ok('After the Illusioner: you beat the game, a portal takes you home, and X summons a portal to anywhere', atHome && asked && G.map === 'peak');
+      ok('Titan World story: the Illusioner scene, items banned, the lab locked until you beat the illusion and forge the Key, then the worker and the Illusioner', intro && banned && locked && guarded && kaiLv === 30 && G.flags.illusion_key === true && inLab && G.flags.volt === true && G.flags.illusioner === true && lines2.some(l => l.includes('No more Titans will be made')) && G.map === 'peak');
+      scaled0.forEach(([n, v]) => { n.trainer.team = v; });
       G.flags = flags0; G.party = keepParty; G.pen = keepPen; G.bag = keepBag; G.coins = coins0; Object.assign(G.stats, stats0); enterMap('pawsville', HOME.x, HOME.y, 'down'); await wait(5); }
     enterMap('peak', gx('peak', 19), gy('peak', 3), 'up');
     runScript(() => talkTo(champ));

@@ -88,7 +88,7 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 
 **The Disco.** In the south of Pawsville, three dancers wait on a flashing dance floor. Talk to one for a one-minute dance-off: press V (or tap Emote) as fast as you can. More moves than the dancer wins 50 coins; fewer loses 50. Each dancer makes 4.3 moves a second, so beat 258 to win. You need at least 50 coins to dance. The dance floor has its own music, **Pawsville Disco**.
 
-**After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you; there is no other way to get it. No Bandages in Titan battles.
+**After Dr. Gizmo: the Titans.** Once Dr. Gizmo is beaten, five giant pets called Titans appear. Beat one and it joins you (there is no other way to get it), and all your pets (including the Pet Pen) grow 5 levels; Swingo only counts on the fourth win, and illusion Titans don't give this boost. No Bandages in Titan battles.
 
 | Titan | Where | Level |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Offer the wrong snack and the pet usually turns up its nose. In battle, the Bag 
 | Swingo, a massive monkey (swings to a new tree after each win: beat it 4 times) | Parrot Jungle | 50 |
 | Big Blue, a blue whale (found by fishing) | Splash Lake | 60 |
 
-After each Titan you beat, you're told that beating them all will show you what the portals are for. Beat the last one and a portal opens and pulls you in: you earn the 5th ribbon, the **Titan Ribbon**, and you're taken to the **Titan World**, a strange planet of pink and violet fields, glowing mint paths, pink lakes and cyan crystals, under two moons, with its own spooky version of the Pawsville song (also in the Jukebox, on the "Other Worlds" page). There, illusion Titans (always the level of your best pet) can be battled as often as you like to level up your pets; they never join you. A portal in the Titan World takes you home, and a portal in Pawsville takes you back, so you can switch worlds any time.
+After each Titan you beat, you're told that beating them all will show you what the portals are for. Beat the last one and a portal opens and pulls you in: you earn the 5th ribbon, the **Titan Ribbon**, and you're taken to the **Titan World**, a strange planet of pink and violet fields, glowing mint paths, pink lakes and cyan crystals, under two moons, with its own spooky version of the Pawsville song (also in the Jukebox, on the "Other Worlds" page). There, illusion Titans (always the level of your best pet) can be battled as often as you like to level up your pets; they never join you. A portal in the Titan World takes you home, and a portal in Pawsville takes you back, so you can switch worlds any time. When you arrive, you overhear **the Illusioner** (an illusion Dr. Gizmo) planning to make more Titans. Beat the illusion that guards the forge in the **Illusion Jungle** (north), forge your 5 ribbons into a **Key**, and use it to get into his lab (east) and stop him. The forge's guard is Lv 65, Worker Volt Lv 75 and the Illusioner Lv 80. Beat him and you beat the game: a portal takes you home, and from then on you can press **X** (or Menu > Portal) to summon a portal and travel anywhere. Items don't work anywhere in the Titan World.
 
 Pets stop growing at Lv 30 until Dr. Gizmo is beaten; after that they can reach Lv 100, and wild pets everywhere are Lv 30 to 45 so there is something to train against. Fish you catch stay at Lv 30 at most, so you still have to train them up.
 
